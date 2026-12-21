@@ -91,6 +91,24 @@ function tr(ch,n){
 }
 const code5=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
 
+// ממיר טקסט עם אקורדים בשורה מעל המילים לפורמט [אקורד]מילה
+const CH=/^[A-G][#b]?[a-zA-Z0-9+\-()]*(\/[A-G][#b]?)?$/;
+const isCh=l=>{const t=l.trim().split(/\s+/);return t[0]!==''&&t.every(x=>CH.test(x))};
+function convert(raw,flip){
+  const L=raw.replace(/\r/g,'').split('\n'),out=[];
+  for(let i=0;i<L.length;i++){
+    const l=L[i];
+    if(!isCh(l)){out.push(l);continue}
+    const nx=L[i+1];
+    const cs=[...l.matchAll(/\S+/g)].map(m=>({c:m[0],p:flip?Math.max(l.length,(nx||'').length)-m.index-m[0].length:m.index}));
+    if(nx===undefined||isCh(nx)||nx.trim()===''){out.push(cs.map(x=>'['+x.c+']').join(' '));continue}
+    let t=nx;
+    cs.sort((a,b)=>b.p-a.p).forEach(x=>{const p=Math.min(x.p,t.length);t=t.slice(0,p)+'['+x.c+']'+t.slice(p)});
+    out.push(t);i++;
+  }
+  return out.join('\n');
+}
+
 function Song({s,n,size}){
   return html`<div class="song" style=${{fontSize:size}}>${s.text.split('\n').map((ln,i)=>{
     const segs=[];
@@ -140,7 +158,7 @@ function Home({uid,onEnter}){
 function Room({uid,code,onLeave}){
   const [room,setRoom]=useState(null),[mem,setMem]=useState(null),[songs,setSongs]=useState([]);
   const [votes,setVotes]=useState([]),[tab,setTab]=useState('song'),[pt,setPt]=useState(0),[size,setSize]=useState(22);
-  const [f,setF]=useState({title:'',artist:'',key:'C',text:''}),[editId,setEditId]=useState(null),[q,setQ]=useState('');
+  const [raw,setRaw]=useState(''),[flip,setFlip]=useState(false),[f,setF]=useState({title:'',artist:'',key:'C',text:''}),[editId,setEditId]=useState(null),[q,setQ]=useState('');
   useEffect(()=>{
     const u1=R(code).onSnapshot(d=>setRoom(d.exists?d.data():{closed:true}));
     const u2=R(code).collection('members').onSnapshot(s=>setMem(s.docs.map(d=>({id:d.id,...d.data()}))));
@@ -206,6 +224,10 @@ function Room({uid,code,onLeave}){
         <button class="s" onClick=${()=>{setF({title:s.title,artist:s.artist,key:s.key,text:s.text});setEditId(s.id);window.scrollTo(0,document.body.scrollHeight)}}>ערוך</button>`}</div>`)}
       ${!songs.length&&html`<div class="card mut" style=${{textAlign:'center'}}>אין עדיין שירים${admin?html`<br/><br/><button class="p" onClick=${addEx}>הוסף שירי דוגמה</button>`:''}</div>`}
       ${admin&&html`<div class="card"><b>${editId?'עריכת שיר':'שיר חדש'}</b>
+        <div class="mut" style=${{margin:'8px 0 2px'}}>הדבקה מהירה: הדבק שיר עם האקורדים מעל המילים והמר</div>
+        <textarea rows="5" dir="auto" placeholder="הדבק כאן שיר (אקורדים בשורה מעל המילים)" value=${raw} onInput=${e=>setRaw(e.target.value)}></textarea>
+        <div class="r"><label class="mut"><input type="checkbox" checked=${flip} onChange=${e=>setFlip(e.target.checked)} style=${{width:'auto',margin:'0 6px'}}/>היפוך מיקום (אם האקורדים יצאו בצד הלא נכון)</label>
+        <button class="s p" onClick=${()=>{setF({...f,text:convert(raw,flip)});setRaw('')}}>המר ↓</button></div>
         <input placeholder="כותרת" value=${f.title} onInput=${e=>setF({...f,title:e.target.value})}/>
         <input placeholder="אמן" value=${f.artist} onInput=${e=>setF({...f,artist:e.target.value})}/>
         <input placeholder="סולם מקורי (למשל Am)" value=${f.key} onInput=${e=>setF({...f,key:e.target.value})} dir="ltr"/>
