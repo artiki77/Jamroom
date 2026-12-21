@@ -49,6 +49,7 @@ const FIREBASE_CONFIG = {
 const {useState,useEffect}=React, html=htm.bind(React.createElement);
 firebase.initializeApp(FIREBASE_CONFIG);
 const db=firebase.firestore(), auth=firebase.auth();
+db.settings({experimentalForceLongPolling:true,merge:true});
 const R=c=>db.collection('rooms').doc(c);
 const EMOJI=['🎸','🎤','🥁','🎹','🎷','🎺','🪕','🎻','🦁','🐯','🦊','🐼'];
 const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
