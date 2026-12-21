@@ -58,6 +58,16 @@ firebase.initializeApp(FIREBASE_CONFIG);
 const db=firebase.firestore(), auth=firebase.auth();
 db.settings({experimentalForceLongPolling:true});
 const R=c=>db.collection('rooms').doc(c);
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+async function hardReset(){
+  try{localStorage.clear()}catch(e){}
+  try{sessionStorage.clear()}catch(e){}
+  try{await auth.signOut()}catch(e){}
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+  try{if(indexedDB.databases){const l=await indexedDB.databases();l.forEach(d=>d.name&&indexedDB.deleteDatabase(d.name))}}catch(e){}
+  location.replace(location.pathname+'?r='+Date.now());
+}
+function Stuck(){return html`<div style=${{marginTop:16}}><div class="mut" style=${{marginBottom:6}}>נתקע?</div><button class="s" onClick=${hardReset}>🔄 אפס ונסה שוב</button></div>`}
 const EMOJI=['🎸','🎤','🥁','🎹','🎷','🎺','🪕','🎻','🦁','🐯','🦊','🐼'];
 const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 
@@ -129,11 +139,11 @@ function Song({s,n,size}){
 }
 
 function Home({uid,onEnter}){
-  const [name,setName]=useState(localStorage.jrName||'');
-  const [emoji,setEmoji]=useState(localStorage.jrEmoji||'🎸');
+  const [name,setName]=useState(LS.get('jrName')||'');
+  const [emoji,setEmoji]=useState(LS.get('jrEmoji')||'🎸');
   const [join,setJoin]=useState((new URLSearchParams(location.search).get('room')||'').toUpperCase());
   const [err,setErr]=useState('');
-  const prof=()=>{localStorage.jrName=name.trim();localStorage.jrEmoji=emoji;return{name:name.trim(),emoji}};
+  const prof=()=>{LS.set('jrName',name.trim());LS.set('jrEmoji',emoji);return{name:name.trim(),emoji}};
   const ok=name.trim().length>0;
   async function create(){
     const p=prof(),c=code5(),b=db.batch();
@@ -175,7 +185,7 @@ function Room({uid,code,onLeave}){
   },[code]);
   useEffect(()=>{ if(room&&room.closed) onLeave('החדר נסגר'); },[room]);
   useEffect(()=>{ if(mem&&!mem.some(m=>m.id===uid)) onLeave('הוסרת מהחדר'); },[mem]);
-  if(!room||!mem||room.closed) return html`<div class="w">טוען…<div style=${{marginTop:16}}><button class="s" onClick=${()=>onLeave()}>חזרה</button></div></div>`;
+  if(!room||!mem||room.closed) return html`<div class="w">טוען…<div style=${{marginTop:16}}><button class="s" onClick=${()=>onLeave()}>חזרה</button></div><${Stuck}/></div>`;
   const admin=room.adminUid===uid, cur=songs.find(s=>s.id===room.currentSongId);
   const g=room.globalTranspose||0, n=g+pt;
   const link=location.origin+location.pathname+'?room='+code;
@@ -246,11 +256,28 @@ function Room({uid,code,onLeave}){
 }
 
 function App(){
-  const [uid,setUid]=useState(null),[code,setCode]=useState(localStorage.jrRoom||null),[msg,setMsg]=useState('');
+  const [uid,setUid]=useState(null),[code,setCode]=useState(null),[ready,setReady]=useState(false),[msg,setMsg]=useState(''),[slow,setSlow]=useState(false);
+  useEffect(()=>{const t=setTimeout(()=>setSlow(true),8000);return()=>clearTimeout(t)},[]);
   useEffect(()=>{auth.signInAnonymously().catch(e=>setMsg('שגיאת התחברות: '+e.message));return auth.onAuthStateChanged(u=>u&&setUid(u.uid))},[]);
-  const enter=c=>{localStorage.jrRoom=c;setCode(c)};
-  const leave=m=>{delete localStorage.jrRoom;setCode(null);if(m)setMsg(m)};
-  if(!uid) return html`<div class="w">מתחבר… <span class="err">${msg}</span></div>`;
+  // בודקים שהחדר השמור עדיין קיים ושאנחנו עדיין חברים בו, אחרת מנקים ומתחילים מהבית
+  useEffect(()=>{
+    if(!uid) return; let dead=false;
+    (async()=>{
+      const c=LS.get('jrRoom');
+      if(c){
+        try{
+          const d=await R(c).get();
+          const m=(d.exists&&!d.data().closed)?await R(c).collection('members').doc(uid).get():null;
+          if(!dead&&m&&m.exists) setCode(c); else LS.del('jrRoom');
+        }catch(e){LS.del('jrRoom')}
+      }
+      if(!dead) setReady(true);
+    })();
+    return()=>{dead=true};
+  },[uid]);
+  const enter=c=>{LS.set('jrRoom',c);setCode(c)};
+  const leave=m=>{LS.del('jrRoom');setCode(null);if(m)setMsg(m)};
+  if(!uid||!ready) return html`<div class="w">מתחבר… <span class="err">${msg}</span>${(slow||msg)&&html`<${Stuck}/>`}</div>`;
   return code?html`<${Room} uid=${uid} code=${code} onLeave=${leave}/>`:html`<div>${msg&&html`<div class="w err">${msg}</div>`}<${Home} uid=${uid} onEnter=${enter}/></div>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
