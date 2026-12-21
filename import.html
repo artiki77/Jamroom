@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JamRoom - Song Importer</title>
+<title>JamRoom Import</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
@@ -17,163 +17,126 @@
   --ac:#ffb627;
   --line:#30364b;
 }
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--tx);
-  font:16px -apple-system,system-ui,Arial,sans-serif;
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--tx);
+  font:16px -apple-system,system-ui,Arial,sans-serif
 }
-.w {max-width:850px;margin:auto;padding:16px}
-.card {
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:15px;
-  margin:14px 0;
+.w{max-width:850px;margin:auto;padding:16px}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:15px;margin:14px 0
 }
-h1 {font-size:24px}
-h2 {font-size:18px}
-.mut {color:var(--mut);font-size:13px}
-input,button {
-  font:inherit;
-  padding:12px;
-  border-radius:9px;
+h1{font-size:24px}
+h2{font-size:18px}
+.mut{color:var(--mut);font-size:13px}
+input,button{font:inherit;padding:12px;border-radius:9px}
+input{
+  background:var(--bg);border:1px solid var(--line);
+  color:var(--tx);width:100%
 }
-input {
-  background:var(--bg);
-  border:1px solid var(--line);
-  color:var(--tx);
-  width:100%;
+input[type=number]{width:100px}
+button{
+  border:0;background:var(--ac);color:#17120a;
+  font-weight:bold;cursor:pointer
 }
-input[type=number] {width:100px}
-button {
-  border:0;
-  background:var(--ac);
-  color:#17120a;
-  font-weight:bold;
-  cursor:pointer;
+button:disabled{opacity:.4}
+.secondary{background:#292e40;color:white}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row button{flex:1}
+#preview{
+  width:100%;height:auto;display:block;
+  background:white;border-radius:8px;margin:12px 0
 }
-button:disabled {opacity:.4}
-.secondary {
-  background:#292e40;
-  color:white;
+#title{font-size:21px;font-weight:bold}
+#status{color:var(--mut);margin:12px 0}
+.song{
+  padding:12px;border-bottom:1px solid var(--line)
 }
-.row {
-  display:flex;
-  gap:9px;
-  flex-wrap:wrap;
-  align-items:center;
-}
-.row button {flex:1}
-#preview {
-  width:100%;
-  height:auto;
-  display:block;
-  background:white;
-  border-radius:8px;
-  margin:12px 0;
-}
-#title {font-size:19px}
-#status {color:var(--mut);margin:12px 0}
-.song {
-  padding:10px;
-  border-bottom:1px solid var(--line);
-}
-hr {
-  border:0;
-  border-top:1px solid var(--line);
-  margin:15px 0;
-}
+.song strong{font-size:17px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 </style>
 </head>
 
 <body>
 <div class="w">
 
-<h1>JamRoom – ייבוא שירים</h1>
+<h1>JamRoom – Song Importer</h1>
 
 <div class="card">
-  <h2>1. בחירת PDF</h2>
-
+  <h2>1. PDF file</h2>
   <input type="file" id="file" accept="application/pdf">
 
-  <p class="mut" id="fileInfo">בחר ספר שירים.</p>
+  <p id="fileInfo" class="mut">Choose a PDF file.</p>
 
   <hr>
 
   <div class="row">
     <label class="mut">
-      עמוד התחלה
-      <input type="number" id="start" value="25" min="1">
+      First PDF page
+      <input type="number" id="start" value="1" min="1">
     </label>
 
     <label class="mut">
-      עמוד סיום
-      <input type="number" id="end" value="30" min="1">
+      Last PDF page
+      <input type="number" id="end" value="10" min="1">
     </label>
   </div>
 
   <button id="startBtn" disabled style="width:100%;margin-top:12px">
-    התחל ייבוא
+    Start importing
   </button>
 </div>
 
 <div class="card" id="editor" style="display:none">
 
   <div class="row">
-    <h2 id="pageNumber">עמוד 25</h2>
-    <span class="mut" id="progress"></span>
+    <h2 id="pageNumber">Page 1</h2>
+    <span id="progress" class="mut"></span>
   </div>
 
+  <!-- Original PDF page, rendered directly by PDF.js -->
   <canvas id="preview"></canvas>
 
   <hr>
 
-  <h2>שם השיר</h2>
-  <input id="title" type="text" placeholder="הכנס את שם השיר">
+  <h2>Song title</h2>
+
+  <input
+    id="title"
+    type="text"
+    placeholder="Song title..."
+    autocomplete="off"
+  >
 
   <p class="mut">
-    בדוק את העמוד והזן את שם השיר.
+    The title is extracted from the PDF text layer.
+    Edit it if necessary.
   </p>
 
-  <button class="secondary" id="addPage" style="width:100%">
-    + הוסף את העמוד לשיר הנוכחי ועבור לעמוד הבא
+  <button id="saveNext" style="width:100%">
+    Save song & Next page →
   </button>
 
-  <p class="mut" id="groupInfo">עמוד אחד בשיר.</p>
-
-  <div class="row">
-    <button class="secondary" id="back">הקודם</button>
-    <button id="saveNext">שמור ועבור לשיר הבא ←</button>
-  </div>
-
-  <button class="secondary" id="skip" style="width:100%;margin-top:10px">
-    דלג על העמוד
+  <button id="skip" class="secondary" style="width:100%;margin-top:10px">
+    Skip page
   </button>
 
 </div>
 
 <div class="card">
-  <h2>2. שירים שנשמרו</h2>
-
+  <h2>Imported songs</h2>
   <div id="saved">
-    <p class="mut">עדיין לא נשמרו שירים.</p>
+    <p class="mut">No songs imported yet.</p>
   </div>
-
-  <p id="count" class="mut">0 שירים</p>
+  <p id="count" class="mut">0 songs</p>
 </div>
 
 <div class="card">
-  <h2>3. ייצוא</h2>
-
+  <h2>Export</h2>
   <button id="export" disabled style="width:100%">
-    הורד JSON
+    Download songs JSON
   </button>
-
-  <p class="mut">
-    קובץ JSON עם תמונות העמודים המקוריות.
-  </p>
 </div>
 
 </div>
@@ -183,19 +146,12 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 let pdf = null;
-
 let current = 1;
 let firstPage = 1;
 let lastPage = 1;
-
-let currentGroup = [];
 let songs = [];
 
 const $ = id => document.getElementById(id);
-
-function updateStatus(msg) {
-  $('fileInfo').textContent = msg;
-}
 
 // Load PDF
 $('file').onchange = async e => {
@@ -203,14 +159,14 @@ $('file').onchange = async e => {
   if (!file) return;
 
   try {
-    $('fileInfo').textContent = 'טוען PDF...';
+    $('fileInfo').textContent = 'Loading PDF...';
 
     pdf = await pdfjsLib.getDocument({
       data: await file.arrayBuffer()
     }).promise;
 
     $('fileInfo').textContent =
-      'נטען בהצלחה: ' + pdf.numPages + ' עמודים';
+      'Loaded ' + pdf.numPages + ' PDF pages.';
 
     $('start').value = 1;
     $('end').value = pdf.numPages;
@@ -220,12 +176,78 @@ $('file').onchange = async e => {
 
     $('startBtn').disabled = false;
 
-  } catch(err) {
-    updateStatus('שגיאה: ' + err.message);
+  } catch (err) {
+    $('fileInfo').textContent = 'Error: ' + err.message;
   }
 };
 
-// Start import with exact PDF page range
+// Extract title from the PDF text layer only.
+// This does not modify or reconstruct the page.
+function extractTitle(items) {
+  const lines = [];
+
+  for (const item of items) {
+    const text = item.str.trim();
+    if (!text) continue;
+
+    const y = item.transform[5];
+
+    let line = lines.find(
+      l => Math.abs(l.y-y) < 3
+    );
+
+    if (!line) {
+      line = {y,items:[]};
+      lines.push(line);
+    }
+
+    line.items.push(item);
+  }
+
+  // Sort from top to bottom.
+  lines.sort((a,b) => b.y-a.y);
+
+  const candidates = lines.map(line => {
+    const sorted = [...line.items].sort(
+      (a,b) => a.transform[4]-b.transform[4]
+    );
+
+    const text = sorted
+      .map(i=>i.str)
+      .join(' ')
+      .replace(/\s+/g,' ')
+      .trim();
+
+    const fontSize = Math.max(
+      ...sorted.map(i=>Math.hypot(
+        i.transform[0],
+        i.transform[1]
+      ))
+    );
+
+    const isChordLine = text.split(/\s+/).every(word =>
+      /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(\/[A-G][#b]?)?$/.test(word)
+    );
+
+    return {text,fontSize,isChordLine};
+  });
+
+  const valid = candidates.filter(c =>
+    c.text.length >= 2 &&
+    c.text.length <= 100 &&
+    !c.isChordLine &&
+    !/^\d+$/.test(c.text)
+  );
+
+  if (!valid.length) return '';
+
+  // Prefer the largest text, usually the song headline.
+  valid.sort((a,b) => b.fontSize-a.fontSize);
+
+  return valid[0].text;
+}
+
+// Start with exact physical PDF page indices.
 $('startBtn').onclick = async () => {
   if (!pdf) return;
 
@@ -239,165 +261,109 @@ $('startBtn').onclick = async () => {
     lastPage > pdf.numPages ||
     firstPage > lastPage
   ) {
-    alert('טווח עמודים לא תקין');
+    alert('Invalid PDF page range.');
     return;
   }
 
   current = firstPage;
-  currentGroup = [];
   songs = [];
 
-  $('title').value = '';
+  renderSongs();
+
   $('editor').style.display = 'block';
 
-  renderSongs();
   await showPage();
 };
 
-// Render current PDF page
+// Render original PDF page and extract only its title.
 async function showPage() {
-  if (
-    !pdf ||
-    current < firstPage ||
-    current > lastPage
-  ) {
+  if (current > lastPage) {
     $('editor').style.display = 'none';
-
-    updateStatus(
-      'סיימת לייבא את עמודים ' +
-      firstPage + '–' + lastPage
-    );
-
+    $('fileInfo').textContent =
+      'Import complete. Pages ' +
+      firstPage + '–' + lastPage + ' processed.';
     return;
   }
 
-  $('editor').style.display = 'block';
-
   const page = await pdf.getPage(current);
 
-  const viewport = page.getViewport({
-    scale: 1.5
-  });
+  // Extract title from text layer.
+  const textContent = await page.getTextContent();
+  const title = extractTitle(textContent.items);
 
+  // Render the original PDF page without alteration.
+  const viewport = page.getViewport({scale:1.5});
   const canvas = $('preview');
 
   canvas.width = Math.floor(viewport.width);
   canvas.height = Math.floor(viewport.height);
 
   await page.render({
-    canvasContext: canvas.getContext('2d'),
+    canvasContext:canvas.getContext('2d'),
     viewport
   }).promise;
 
-  $('pageNumber').textContent = 'עמוד ' + current;
+  $('pageNumber').textContent =
+    'PDF page ' + current;
 
   $('progress').textContent =
-    current + ' מתוך ' + lastPage;
+    current + ' / ' + lastPage;
 
-  $('groupInfo').textContent =
-    currentGroup.length
-      ? 'עמודים שנוספו לשיר: ' +
-        currentGroup.join(', ')
-      : 'עמוד אחד בשיר.';
+  $('title').value = title;
 
-  $('back').disabled = current <= firstPage;
+  $('skip').disabled = current >= lastPage;
 }
 
-// Add current page to current song
-$('addPage').onclick = async () => {
-  if (current >= lastPage) {
-    alert('זהו העמוד האחרון בטווח.');
-    return;
-  }
-
-  if (!currentGroup.includes(current)) {
-    currentGroup.push(current);
-  }
-
-  current++;
-
-  await showPage();
-};
-
-// Save song and advance
+// Save exactly one PDF page as one song.
 $('saveNext').onclick = async () => {
   const title = $('title').value.trim();
 
   if (!title) {
-    alert('יש להכניס שם לשיר.');
+    alert('Enter a song title first.');
+    $('title').focus();
     return;
   }
 
-  const pageNumbers = [
-    ...new Set([...currentGroup, current])
-  ].sort((a,b) => a-b);
+  const page = await pdf.getPage(current);
 
-  const images = [];
+  const viewport = page.getViewport({scale:1.5});
+  const canvas = document.createElement('canvas');
 
-  for (const n of pageNumbers) {
-    const page = await pdf.getPage(n);
+  canvas.width = Math.floor(viewport.width);
+  canvas.height = Math.floor(viewport.height);
 
-    const viewport = page.getViewport({
-      scale: 1.5
-    });
-
-    const canvas = document.createElement('canvas');
-
-    canvas.width = Math.floor(viewport.width);
-    canvas.height = Math.floor(viewport.height);
-
-    await page.render({
-      canvasContext: canvas.getContext('2d'),
-      viewport
-    }).promise;
-
-    images.push({
-      page: n,
-      image: canvas.toDataURL('image/jpeg',0.85)
-    });
-  }
+  await page.render({
+    canvasContext:canvas.getContext('2d'),
+    viewport
+  }).promise;
 
   songs.push({
-    id: 'song_' + Date.now(),
-    title,
-    pages: images
+    id:'song_' + current,
+    title:title,
+    pdfPage:current,
+    image:canvas.toDataURL('image/jpeg',0.9)
   });
 
-  // Advance beyond all pages saved in this song
-  current = Math.max(...pageNumbers) + 1;
-
-  currentGroup = [];
-  $('title').value = '';
-
   renderSongs();
+
+  current++;
   await showPage();
 };
 
-// Skip current page
+// Skip without saving.
 $('skip').onclick = async () => {
   current++;
-  currentGroup = [];
-  $('title').value = '';
-
   await showPage();
 };
 
-// Go back one page
-$('back').onclick = async () => {
-  if (current <= firstPage) return;
-
-  current--;
-  await showPage();
-};
-
-// Display saved songs
+// Imported songs list.
 function renderSongs() {
   const box = $('saved');
   box.innerHTML = '';
 
   if (!songs.length) {
     box.innerHTML =
-      '<p class="mut">עדיין לא נשמרו שירים.</p>';
+      '<p class="mut">No songs imported yet.</p>';
   }
 
   songs.forEach((song,index) => {
@@ -407,47 +373,45 @@ function renderSongs() {
     const name = document.createElement('strong');
     name.textContent = song.title;
 
-    const info = document.createElement('p');
-    info.className = 'mut';
-    info.textContent =
-      'עמודים: ' +
-      song.pages.map(p=>p.page).join(', ');
+    const page = document.createElement('p');
+    page.className = 'mut';
+    page.textContent = 'PDF page ' + song.pdfPage;
 
-    const del = document.createElement('button');
-    del.className = 'secondary';
-    del.textContent = 'מחק';
+    const remove = document.createElement('button');
+    remove.className = 'secondary';
+    remove.textContent = 'Delete';
 
-    del.onclick = () => {
+    remove.onclick = () => {
       songs.splice(index,1);
       renderSongs();
     };
 
-    div.append(name,info,del);
+    div.append(name,page,remove);
     box.append(div);
   });
 
   $('count').textContent =
-    songs.length + ' שירים';
+    songs.length + ' songs';
 
-  $('export').disabled = songs.length === 0;
+  $('export').disabled = songs.length===0;
 }
 
-// Export JSON
+// Export searchable song metadata and original page images.
 $('export').onclick = () => {
   const data = {
-    formatVersion: 1,
-    source: 'JamRoom PDF Importer',
+    formatVersion:1,
+    source:'JamRoom PDF Importer',
     songs
   };
 
   const blob = new Blob(
-    [JSON.stringify(data,null,2)],
+    [JSON.stringify(data)],
     {type:'application/json'}
   );
 
   const url = URL.createObjectURL(blob);
-
   const a = document.createElement('a');
+
   a.href = url;
   a.download = 'jamroom-songs.json';
 
