@@ -1,135 +1,576 @@
-<!doctype html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8">
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JamRoom – בדיקת ייבוא</title>
-<style>
-:root{--bg:#0b0d14;--card:#171a26;--card2:#1f2333;--tx:#f4f5f8;--mut:#8d93a8;--ac:#ffb627;--ac2:#ff7a45;--bad:#ff5d6c;--line:#2a2f42}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px -apple-system,system-ui,"Segoe UI",Arial,sans-serif}
-.w{max-width:900px;margin:0 auto;padding:16px}
-h1{font-size:26px;margin:12px 0 4px}h2{font-size:18px;margin:0 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
-input[type=number],input[type=file]{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
-input[type=number]{width:90px}
-button{padding:11px 16px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#1a1206;font:inherit;font-weight:700}
-button:disabled{opacity:.4}
-.r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mut{color:var(--mut);font-size:14px}
-canvas{max-width:100%;height:auto;background:#fff;border-radius:8px}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-word;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:420px;overflow:auto}
-.song{line-height:1.35;font-size:20px;background:var(--bg);border-radius:10px;padding:10px}
-.ln{min-height:1.4em;margin:.4em 0;white-space:pre-wrap}
-.sg{display:inline-flex;flex-direction:column;vertical-align:bottom}
-.ch{color:var(--ac);font-weight:800;font-size:1.05em;min-height:1.25em;direction:ltr;text-align:start}
-table{border-collapse:collapse;font-size:12px;direction:ltr;width:100%}td,th{border:1px solid var(--line);padding:2px 5px;text-align:left}
-.err{color:var(--bad)}
-</style>
+<title>JamRoom – Song Importer</title>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-</head><body><div class="w">
-<h1>בדיקת ייבוא PDF</h1>
-<p class="mut">שלב 1: חילוץ טקסט עם קואורדינטות ותצוגה מקדימה. לא נכתב דבר ל-Firestore.</p>
-<div class="card r">
-  <input type="file" id="f" accept="application/pdf">
-  <label>מעמוד <input type="number" id="a" value="61" min="1"></label>
-  <label>עד <input type="number" id="b" value="65" min="1"></label>
-  <label class="mut"><input type="checkbox" id="rev"> היפוך סדר מילים</label>
-  <button id="go" disabled>חלץ</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+:root {
+  --bg:#0b0d14;
+  --card:#171a26;
+  --card2:#222638;
+  --tx:#f4f5f8;
+  --mut:#9299ae;
+  --ac:#ffb627;
+  --line:#30364b;
+  --green:#45cf91;
+  --red:#ff6475;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--tx);
+  font:16px -apple-system,system-ui,Arial,sans-serif;
+}
+.w {max-width:900px;margin:auto;padding:16px}
+h1 {font-size:25px;margin:12px 0 5px}
+h2 {font-size:19px;margin:0 0 12px}
+.card {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px;
+  margin:14px 0;
+}
+.mut {color:var(--mut);font-size:13px}
+.row {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input,button {
+  font:inherit;
+  border-radius:9px;
+  padding:11px;
+}
+input {
+  background:var(--bg);
+  border:1px solid var(--line);
+  color:var(--tx);
+  max-width:100%;
+}
+input[type=number] {width:85px}
+input[type=text] {width:100%}
+input[type=file] {width:100%}
+button {
+  border:0;
+  background:var(--ac);
+  color:#17120a;
+  font-weight:750;
+  cursor:pointer;
+}
+button:disabled {opacity:.4}
+.secondary {
+  background:var(--card2);
+  color:var(--tx);
+  border:1px solid var(--line);
+}
+.danger {background:#50232c;color:#ffb9c0}
+hr {border:0;border-top:1px solid var(--line);margin:15px 0}
+#status {margin:12px 0;color:var(--mut)}
+.progress {
+  height:6px;
+  background:var(--card2);
+  border-radius:10px;
+  overflow:hidden;
+  margin:10px 0;
+}
+#bar {height:100%;width:0;background:var(--ac)}
+.pages {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+  gap:10px;
+}
+.page {
+  background:var(--card2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:8px;
+  min-width:0;
+}
+.page img {
+  width:100%;
+  display:block;
+  background:white;
+  border-radius:5px;
+  margin-bottom:8px;
+}
+.page label {font-size:13px}
+.page input[type=checkbox] {width:18px;height:18px;vertical-align:middle}
+.page.assigned {opacity:.45}
+.song {
+  background:var(--card2);
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  margin:9px 0;
+}
+.song-title {font-weight:bold;font-size:17px}
+.song-pages {color:var(--mut);font-size:13px;margin-top:5px}
+.song button {margin-top:9px;font-size:13px;padding:8px}
+#search {margin:10px 0}
+.hidden {display:none!important}
+</style>
+</head>
+
+<body>
+<div class="w">
+
+<h1>JamRoom – ייבוא שירים</h1>
+<p class="mut">ייבוא שירים מתוך PDF תוך שמירה על העיצוב המקורי.</p>
+
+<div class="card">
+  <h2>1. בחירת ספר שירים</h2>
+  <input type="file" id="file" accept="application/pdf">
+  <p class="mut">הקובץ מעובד מקומית בדפדפן. אין העלאה אוטומטית לשרת.</p>
+
+  <hr>
+
+  <div class="row">
+    <label>מעמוד
+      <input type="number" id="from" value="61" min="1">
+    </label>
+    <label>עד עמוד
+      <input type="number" id="to" value="65" min="1">
+    </label>
+    <button id="process" disabled>טען עמודים</button>
+  </div>
+  <div id="status">בחר קובץ PDF כדי להתחיל.</div>
+  <div class="progress"><div id="bar"></div></div>
 </div>
-<div id="st" class="mut"></div><div id="out"></div>
+
+<div id="pageSection" class="card hidden">
+  <h2>2. בחירת עמודים לשיר</h2>
+  <p class="mut">
+    סמן את העמודים ששייכים לאותו שיר.
+    אפשר לבחור מספר עמודים אם השיר ממשיך בעמוד הבא.
+  </p>
+
+  <div class="pages" id="pages"></div>
+
+  <hr>
+
+  <h2>יצירת שיר</h2>
+  <label class="mut">שם השיר</label>
+  <input type="text" id="title" placeholder="שם השיר...">
+
+  <p class="mut" id="selectedCount">לא נבחרו עמודים.</p>
+
+  <button id="addSong" disabled>הוסף שיר</button>
 </div>
+
+<div class="card">
+  <h2>3. ספריית השירים</h2>
+  <input id="search" type="text" placeholder="חפש שיר לפי שם...">
+  <div id="songList">
+    <p class="mut">עדיין לא נוספו שירים.</p>
+  </div>
+  <hr>
+  <div class="row">
+    <strong id="songCount">0 שירים</strong>
+    <span class="mut" id="pageCount">0 עמודים משויכים</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>4. ייצוא ל-JamRoom</h2>
+  <p class="mut">
+    הייצוא יוצר קובץ ZIP המכיל את תמונות העמודים ואת קובץ songs.json.
+    התמונות נשמרות כקבצי JPG נפרדים.
+  </p>
+  <button id="export" disabled>ייצא ZIP</button>
+  <p class="mut">אפשר לייבא את הקבצים למערכת שלך בהמשך.</p>
+</div>
+
+</div>
+
 <script>
-const CH=/^[A-G][#b]?[a-zA-Z0-9+\-()]*(\/[A-G][#b]?)?$/, HE=/[\u0590-\u05FF]/;
-let pdf=null;
-const $=id=>document.getElementById(id), st=m=>$('st').textContent=m;
+const $ = id => document.getElementById(id);
 
-// ה-worker נטען דרך blob כי דפדפנים חוסמים worker מדומיין אחר
-(async()=>{
-  try{
-    const t=await (await fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')).text();
-    pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));
-    $('go').disabled=false;
-  }catch(e){st('שגיאה בטעינת pdf.js: '+e.message)}
-})();
+let pdf = null;
+let pages = [];
+let songs = [];
+let selected = new Set();
 
-function toLines(items){
-  const its=items.filter(i=>i.str.trim()!=='').map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:i.height||10}));
-  const lines=[];
-  for(const it of its){const l=lines.find(l=>Math.abs(l.y-it.y)<=3);l?l.items.push(it):lines.push({y:it.y,h:it.h,items:[it]})}
-  return lines.sort((a,b)=>b.y-a.y);
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+function status(msg) {
+  $('status').textContent = msg;
 }
-function tokens(line){
-  const t=[];
-  for(const it of line.items)for(const m of it.s.matchAll(/\S+/g))
-    t.push({c:m[0],x:it.x+it.w*((m.index+m[0].length/2)/it.s.length)});
-  return t;
+
+function updateProgress(value) {
+  $('bar').style.width = value + '%';
 }
-function chars(line,rev){
-  const rtl=line.items.some(i=>HE.test(i.s))!==rev;
-  const its=[...line.items].sort((a,b)=>rtl?b.x-a.x:a.x-b.x), out=[];
-  its.forEach(it=>{
-    const n=it.s.length, he=HE.test(it.s);
-    if(out.length&&out[out.length-1].c!==' '&&!/^\s/.test(it.s)) out.push({c:' ',x:out[out.length-1].x});
-    [...it.s].forEach((c,i)=>{const f=(i+.5)/n;out.push({c,x:it.x+it.w*(he?1-f:f)})});
+
+// חילוץ שם השיר בלבד – לא משתמשים בטקסט להצגת המילים.
+function suggestTitle(items) {
+  const lines = [];
+
+  for (const item of items) {
+    const str = item.str.trim();
+    if (!str) continue;
+
+    const y = item.transform[5];
+    let line = lines.find(l => Math.abs(l.y-y) < 3);
+
+    if (!line) {
+      line = {y,items:[]};
+      lines.push(line);
+    }
+    line.items.push(item);
+  }
+
+  lines.sort((a,b) => b.y-a.y);
+
+  for (const line of lines) {
+    const text = line.items
+      .sort((a,b) => b.transform[4]-a.transform[4])
+      .map(i => i.str)
+      .join(' ')
+      .replace(/\s+/g,' ')
+      .trim();
+
+    if (!text) continue;
+
+    // מדלגים על שורות שמורכבות מאקורדים בלבד.
+    const words = text.split(/\s+/);
+    const isChords = words.every(w =>
+      /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(\/[A-G][#b]?)?$/.test(w)
+    );
+
+    if (isChords) continue;
+
+    // מדלגים על מספרי עמודים.
+    if (/^\d+$/.test(text)) continue;
+
+    if (text.length >= 2) return text.slice(0,100);
+  }
+
+  return '';
+}
+
+// טעינת PDF
+$('file').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  try {
+    status('טוען PDF...');
+    pdf = await pdfjsLib.getDocument({
+      data: await file.arrayBuffer()
+    }).promise;
+
+    $('from').value = 1;
+    $('to').value = Math.min(5,pdf.numPages);
+    $('from').max = pdf.numPages;
+    $('to').max = pdf.numPages;
+
+    status('ה-PDF נטען בהצלחה. ' + pdf.numPages + ' עמודים.');
+    $('process').disabled = false;
+
+    pages = [];
+    songs = [];
+    selected.clear();
+    renderAll();
+  } catch(err) {
+    status('שגיאה: ' + err.message);
+  }
+};
+
+// רינדור עמודים כתמונות
+$('process').onclick = async () => {
+  if (!pdf) return;
+
+  const start = Math.max(1,Number($('from').value));
+  const end = Math.min(
+    pdf.numPages,
+    Number($('to').value),
+    start+49
+  );
+
+  if (start > end || start < 1) {
+    status('טווח עמודים לא תקין.');
+    return;
+  }
+
+  $('process').disabled = true;
+  $('pageSection').classList.remove('hidden');
+  $('pages').innerHTML = '';
+  pages = [];
+  songs = [];
+  selected.clear();
+  renderAll();
+
+  try {
+    for (let n=start;n<=end;n++) {
+      status('מעבד עמוד ' + n + ' מתוך ' + end + '...');
+
+      const page = await pdf.getPage(n);
+      const content = await page.getTextContent();
+
+      const title = suggestTitle(content.items);
+
+      const originalViewport = page.getViewport({scale:1});
+      const scale = Math.min(1.7,1400/originalViewport.width);
+      const viewport = page.getViewport({scale});
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+
+      await page.render({
+        canvasContext:canvas.getContext('2d'),
+        viewport
+      }).promise;
+
+      const image = canvas.toDataURL('image/jpeg',0.86);
+
+      pages.push({
+        number:n,
+        image,
+        suggestedTitle:title,
+        assigned:false
+      });
+
+      updateProgress(((n-start+1)/(end-start+1))*100);
+      renderPages();
+    }
+
+    status('הושלם. נטענו ' + pages.length + ' עמודים.');
+  } catch(err) {
+    status('שגיאה בעיבוד: ' + err.message);
+  }
+
+  $('process').disabled = false;
+};
+
+// בחירת עמודים
+function renderPages() {
+  const container = $('pages');
+  container.innerHTML = '';
+
+  pages.forEach((p,index) => {
+    const div = document.createElement('div');
+    div.className = 'page' + (p.assigned?' assigned':'');
+
+    const img = document.createElement('img');
+    img.src = p.image;
+    img.alt = 'עמוד ' + p.number;
+
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = selected.has(index);
+    checkbox.disabled = p.assigned;
+
+    checkbox.onchange = () => {
+      if (checkbox.checked) selected.add(index);
+      else selected.delete(index);
+
+      updateSelection();
+    };
+
+    label.append(checkbox);
+    label.append(' עמוד ' + p.number);
+
+    div.append(img,label);
+    container.append(div);
   });
-  return {chars:out,rtl};
+
+  updateSelection();
 }
-function merge(chs,rtl,chords){
-  const att=new Map();
-  chords.forEach(k=>{let bi=0,bd=1e9;chs.forEach((c,i)=>{const d=Math.abs(c.x-k.x);if(d<bd){bd=d;bi=i}});
-    if(!att.has(bi))att.set(bi,[]);att.get(bi).push(k)});
-  return chs.map((c,i)=>(att.get(i)||[]).sort((p,q)=>rtl?q.x-p.x:p.x-q.x).map(k=>'['+k.c+']').join('')+c.c).join('').trim();
+
+function updateSelection() {
+  $('selectedCount').textContent =
+    selected.size + ' עמודים נבחרו.';
+
+  $('addSong').disabled = selected.size===0;
+
+  // הצעת שם אוטומטית מהעמוד הראשון שנבחר.
+  if (selected.size===1) {
+    const index = [...selected][0];
+    if (!$('title').value.trim()) {
+      $('title').value = pages[index].suggestedTitle;
+    }
+  }
 }
-function toText(lines,rev){
-  const out=[], gaps=lines.slice(1).map((l,i)=>lines[i].y-l.y).sort((a,b)=>a-b), med=gaps[gaps.length>>1]||14;
-  for(let i=0;i<lines.length;i++){
-    const l=lines[i], tk=tokens(l);
-    if(i&&lines[i-1].y-l.y>med*1.7) out.push('');
-    if(tk.length&&tk.every(t=>CH.test(t.c))){
-      const nx=lines[i+1];
-      if(nx&&nx.y-0>=0&&l.y-nx.y<med*1.8&&!tokens(nx).every(t=>CH.test(t.c))){
-        const {chars:cs,rtl}=chars(nx,rev);out.push(merge(cs,rtl,tk));i++;continue;
+
+$('title').oninput = () => {};
+
+// יצירת שיר
+$('addSong').onclick = () => {
+  const title = $('title').value.trim();
+
+  if (!title) {
+    alert('יש להזין שם לשיר.');
+    return;
+  }
+
+  if (!selected.size) return;
+
+  const indexes = [...selected].sort((a,b)=>a-b);
+  const songPages = indexes.map(i => pages[i]);
+
+  songs.push({
+    id:'song_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+    title,
+    pages:songPages.map(p=>p.number)
+  });
+
+  indexes.forEach(i => {
+    pages[i].assigned = true;
+  });
+
+  selected.clear();
+  $('title').value = '';
+
+  renderAll();
+};
+
+// הסרת שיר והחזרת עמודיו לבחירה
+function removeSong(index) {
+  if (!confirm('למחוק את השיר ולהחזיר את העמודים לבחירה?')) return;
+
+  const song = songs[index];
+
+  song.pages.forEach(n => {
+    const page = pages.find(p=>p.number===n);
+    if (page) page.assigned = false;
+  });
+
+  songs.splice(index,1);
+  renderAll();
+}
+
+// ספריית שירים וחיפוש
+function renderSongs() {
+  const container = $('songList');
+  const query = $('search').value.trim().toLowerCase();
+
+  container.innerHTML = '';
+
+  const filtered = songs
+    .map((s,i)=>({...s,index:i}))
+    .filter(s=>s.title.toLowerCase().includes(query));
+
+  if (!filtered.length) {
+    container.innerHTML = '<p class="mut">לא נמצאו שירים.</p>';
+  }
+
+  filtered.forEach(song => {
+    const div = document.createElement('div');
+    div.className = 'song';
+
+    const title = document.createElement('div');
+    title.className = 'song-title';
+    title.textContent = song.title;
+
+    const info = document.createElement('div');
+    info.className = 'song-pages';
+    info.textContent = 'עמודים: ' + song.pages.join(', ');
+
+    const remove = document.createElement('button');
+    remove.className = 'danger';
+    remove.textContent = 'מחק שיר';
+    remove.onclick = () => removeSong(song.index);
+
+    div.append(title,info,remove);
+    container.append(div);
+  });
+
+  $('songCount').textContent = songs.length + ' שירים';
+
+  $('pageCount').textContent =
+    pages.filter(p=>p.assigned).length + ' עמודים משויכים';
+
+  $('export').disabled = songs.length===0;
+}
+
+$('search').oninput = renderSongs;
+
+function renderAll() {
+  renderPages();
+  renderSongs();
+}
+
+// יצירת ZIP עם תמונות וקובץ JSON
+$('export').onclick = async () => {
+  if (!songs.length) return;
+
+  $('export').disabled = true;
+  $('export').textContent = 'מייצא...';
+
+  try {
+    const zip = new JSZip();
+    const imageFolder = zip.folder('images');
+
+    const exportedSongs = [];
+
+    for (const song of songs) {
+      const imagePaths = [];
+
+      for (const pageNumber of song.pages) {
+        const page = pages.find(p=>p.number===pageNumber);
+        if (!page) continue;
+
+        const filename = 'page-' + pageNumber + '.jpg';
+        const base64 = page.image.split(',')[1];
+
+        imageFolder.file(filename,base64,{
+          base64:true
+        });
+
+        imagePaths.push({
+          page:pageNumber,
+          image:'images/' + filename
+        });
       }
-      out.push(tk.map(t=>'['+t.c+']').join(' '));
-    }else{const {chars:cs,rtl}=chars(l,rev);out.push(merge(cs,rtl,[]))}
+
+      exportedSongs.push({
+        id:song.id,
+        title:song.title,
+        pages:imagePaths
+      });
+    }
+
+    const data = {
+      formatVersion:1,
+      source:'JamRoom PDF Importer',
+      exportedAt:new Date().toISOString(),
+      songs:exportedSongs
+    };
+
+    zip.file('songs.json',JSON.stringify(data,null,2));
+
+    const blob = await zip.generateAsync({
+      type:'blob',
+      compression:'DEFLATE',
+      compressionOptions:{level:5}
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = 'jamroom-songs.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+
+    status('הייצוא הושלם בהצלחה.');
+  } catch(err) {
+    status('שגיאה בייצוא: ' + err.message);
   }
-  return out.join('\n');
-}
-function preview(text){
-  const d=document.createElement('div');d.className='song';
-  text.split('\n').forEach(ln=>{
-    const row=document.createElement('div');row.className='ln';row.dir='auto';
-    const segs=[];
-    ln.split(/\[([^\]]+)\]/).forEach((p,j)=>{if(j%2)segs.push({c:p,t:''});else if(j===0){if(p)segs.push({c:'',t:p})}else segs[segs.length-1].t=p});
-    segs.forEach(g=>{const s=document.createElement('span');s.className='sg';
-      const c=document.createElement('b');c.className='ch';c.textContent=g.c||'\u00a0';
-      const t=document.createElement('span');t.textContent=g.t||'\u00a0';s.append(c,t);row.append(s)});
-    d.append(row);
-  });
-  return d;
-}
-$('f').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  try{pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;st('נטען: '+pdf.numPages+' עמודים')}
-  catch(x){st('שגיאה בקריאת ה-PDF: '+x.message)}
+
+  $('export').disabled = songs.length===0;
+  $('export').textContent = 'ייצא ZIP';
 };
-$('go').onclick=async()=>{
-  if(!pdf)return st('בחר קובץ PDF קודם');
-  const a=+$('a').value,b=Math.min(+$('b').value,a+4,pdf.numPages),rev=$('rev').checked,out=$('out');
-  out.innerHTML='';
-  for(let n=a;n<=b;n++){
-    st('מעבד עמוד '+n+'…');
-    const pg=await pdf.getPage(n), tc=await pg.getTextContent(), lines=toLines(tc.items), text=toText(lines,rev);
-    const card=document.createElement('div');card.className='card';
-    card.innerHTML='<h2>עמוד '+n+'</h2>';
-    const vp=pg.getViewport({scale:1.2}), cv=document.createElement('canvas');
-    cv.width=vp.width;cv.height=vp.height;
-    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-    const pre=document.createElement('pre');pre.dir='auto';pre.textContent=text;
-    const det=document.createElement('details');
-    det.innerHTML='<summary class="mut">פריטי טקסט גולמיים (x, y, רוחב)</summary><table><tr><th>str</th><th>x</th><th>y</th><th>w</th></tr>'+
-      tc.items.filter(i=>i.str.trim()).map(i=>'<tr><td dir="auto">'+i.str.replace(/</g,'&lt;')+'</td><td>'+i.transform[4].toFixed(1)+'</td><td>'+i.transform[5].toFixed(1)+'</td><td>'+i.width.toFixed(1)+'</td></tr>').join('')+'</table>';
-    card.append(cv,document.createElement('hr'),preview(text),pre,det);
-    out.append(card);
-  }
-  st('סיום. השווה את התצוגה לעמוד המקורי.');
-};
-</script></body></html>
+
+</script>
+</body>
+</html>
