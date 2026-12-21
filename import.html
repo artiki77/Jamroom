@@ -7,6 +7,7 @@
 <title>JamRoom Import</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <style>
 :root {
@@ -28,7 +29,7 @@ body{
   border-radius:14px;padding:15px;margin:14px 0
 }
 h1{font-size:24px}
-h2{font-size:18px}
+h2{font-size:19px}
 .mut{color:var(--mut);font-size:13px}
 input,button{font:inherit;padding:12px;border-radius:9px}
 input{
@@ -40,7 +41,7 @@ button{
   border:0;background:var(--ac);color:#17120a;
   font-weight:bold;cursor:pointer
 }
-button:disabled{opacity:.4}
+button:disabled{opacity:.4;cursor:not-allowed}
 .secondary{background:#292e40;color:white}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .row button{flex:1}
@@ -48,13 +49,14 @@ button:disabled{opacity:.4}
   width:100%;height:auto;display:block;
   background:white;border-radius:8px;margin:12px 0
 }
-#title{font-size:21px;font-weight:bold}
+#title{font-size:19px;font-weight:bold}
 #status{color:var(--mut);margin:12px 0}
 .song{
   padding:12px;border-bottom:1px solid var(--line)
 }
 .song strong{font-size:17px}
 hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+#headline{font-size:23px;margin:15px 0}
 </style>
 </head>
 
@@ -64,10 +66,10 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <h1>JamRoom – Song Importer</h1>
 
 <div class="card">
-  <h2>1. PDF file</h2>
+  <h2>1. Choose PDF</h2>
   <input type="file" id="file" accept="application/pdf">
 
-  <p id="fileInfo" class="mut">Choose a PDF file.</p>
+  <p id="fileInfo" class="mut">Choose your songbook PDF.</p>
 
   <hr>
 
@@ -91,27 +93,21 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div class="card" id="editor" style="display:none">
 
   <div class="row">
-    <h2 id="pageNumber">Page 1</h2>
+    <h2 id="pageNumber">PDF page 1</h2>
     <span id="progress" class="mut"></span>
   </div>
 
-  <!-- Original PDF page, rendered directly by PDF.js -->
+  <h2 id="headline">Song title</h2>
+
   <canvas id="preview"></canvas>
 
   <hr>
 
-  <h2>Song title</h2>
-
-  <input
-    id="title"
-    type="text"
-    placeholder="Song title..."
-    autocomplete="off"
-  >
+  <label class="mut">Edit song title if necessary</label>
+  <input id="title" type="text" placeholder="Song title...">
 
   <p class="mut">
-    The title is extracted from the PDF text layer.
-    Edit it if necessary.
+    The original PDF is preserved. The preview is not used as the saved source.
   </p>
 
   <button id="saveNext" style="width:100%">
@@ -126,17 +122,25 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 
 <div class="card">
   <h2>Imported songs</h2>
+
   <div id="saved">
     <p class="mut">No songs imported yet.</p>
   </div>
+
   <p id="count" class="mut">0 songs</p>
 </div>
 
 <div class="card">
   <h2>Export</h2>
+
   <button id="export" disabled style="width:100%">
-    Download songs JSON
+    Download original PDF + songs
   </button>
+
+  <p class="mut">
+    Exports a ZIP containing the untouched original PDF
+    and a searchable songs.json file.
+  </p>
 </div>
 
 </div>
@@ -146,27 +150,42 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 let pdf = null;
+let originalPdfBytes = null;
+let originalFileName = 'original.pdf';
+
 let current = 1;
 let firstPage = 1;
 let lastPage = 1;
+
 let songs = [];
+let saving = false;
 
 const $ = id => document.getElementById(id);
 
-// Load PDF
+// Load PDF and retain its original bytes.
 $('file').onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;
 
   try {
     $('fileInfo').textContent = 'Loading PDF...';
+    $('startBtn').disabled = true;
 
+    originalFileName = file.name;
+
+    // Keep a separate copy of the exact original file.
+    originalPdfBytes = new Uint8Array(
+      await file.arrayBuffer()
+    );
+
+    // Give PDF.js a separate copy for reading.
     pdf = await pdfjsLib.getDocument({
-      data: await file.arrayBuffer()
+      data: originalPdfBytes.slice()
     }).promise;
 
     $('fileInfo').textContent =
-      'Loaded ' + pdf.numPages + ' PDF pages.';
+      'Loaded: ' + file.name +
+      ' | ' + pdf.numPages + ' pages';
 
     $('start').value = 1;
     $('end').value = pdf.numPages;
@@ -176,13 +195,13 @@ $('file').onchange = async e => {
 
     $('startBtn').disabled = false;
 
-  } catch (err) {
-    $('fileInfo').textContent = 'Error: ' + err.message;
+  } catch(err) {
+    $('fileInfo').textContent =
+      'Error: ' + err.message;
   }
 };
 
-// Extract title from the PDF text layer only.
-// This does not modify or reconstruct the page.
+// Extract title from PDF text only.
 function extractTitle(items) {
   const lines = [];
 
@@ -204,7 +223,6 @@ function extractTitle(items) {
     line.items.push(item);
   }
 
-  // Sort from top to bottom.
   lines.sort((a,b) => b.y-a.y);
 
   const candidates = lines.map(line => {
@@ -213,13 +231,13 @@ function extractTitle(items) {
     );
 
     const text = sorted
-      .map(i=>i.str)
+      .map(i => i.str)
       .join(' ')
       .replace(/\s+/g,' ')
       .trim();
 
     const fontSize = Math.max(
-      ...sorted.map(i=>Math.hypot(
+      ...sorted.map(i => Math.hypot(
         i.transform[0],
         i.transform[1]
       ))
@@ -241,13 +259,12 @@ function extractTitle(items) {
 
   if (!valid.length) return '';
 
-  // Prefer the largest text, usually the song headline.
   valid.sort((a,b) => b.fontSize-a.fontSize);
 
   return valid[0].text;
 }
 
-// Start with exact physical PDF page indices.
+// Start exact PDF range.
 $('startBtn').onclick = async () => {
   if (!pdf) return;
 
@@ -261,7 +278,7 @@ $('startBtn').onclick = async () => {
     lastPage > pdf.numPages ||
     firstPage > lastPage
   ) {
-    alert('Invalid PDF page range.');
+    alert('Invalid page range.');
     return;
   }
 
@@ -275,23 +292,28 @@ $('startBtn').onclick = async () => {
   await showPage();
 };
 
-// Render original PDF page and extract only its title.
+// Display current page.
 async function showPage() {
   if (current > lastPage) {
     $('editor').style.display = 'none';
+
     $('fileInfo').textContent =
-      'Import complete. Pages ' +
-      firstPage + '–' + lastPage + ' processed.';
+      'Import complete! ' + songs.length +
+      ' songs saved from PDF pages ' +
+      firstPage + '–' + lastPage + '.';
+
     return;
   }
 
+  $('editor').style.display = 'block';
+
   const page = await pdf.getPage(current);
 
-  // Extract title from text layer.
+  // Extract title only.
   const textContent = await page.getTextContent();
   const title = extractTitle(textContent.items);
 
-  // Render the original PDF page without alteration.
+  // Render for preview only. Never save this canvas as the source.
   const viewport = page.getViewport({scale:1.5});
   const canvas = $('preview');
 
@@ -309,13 +331,18 @@ async function showPage() {
   $('progress').textContent =
     current + ' / ' + lastPage;
 
+  $('headline').textContent =
+    title || 'Song title not detected';
+
   $('title').value = title;
 
   $('skip').disabled = current >= lastPage;
 }
 
-// Save exactly one PDF page as one song.
+// Save song metadata immediately and advance.
 $('saveNext').onclick = async () => {
+  if (saving) return;
+
   const title = $('title').value.trim();
 
   if (!title) {
@@ -324,39 +351,53 @@ $('saveNext').onclick = async () => {
     return;
   }
 
-  const page = await pdf.getPage(current);
+  saving = true;
+  $('saveNext').disabled = true;
+  $('saveNext').textContent = 'Saving...';
 
-  const viewport = page.getViewport({scale:1.5});
-  const canvas = document.createElement('canvas');
+  try {
+    // Store a reference to the original PDF page.
+    // No image conversion or compression takes place.
+    const song = {
+      id: 'song_' + current,
+      title: title,
+      pdfPage: current
+    };
 
-  canvas.width = Math.floor(viewport.width);
-  canvas.height = Math.floor(viewport.height);
+    songs.push(song);
 
-  await page.render({
-    canvasContext:canvas.getContext('2d'),
-    viewport
-  }).promise;
+    // Update the imported songs list immediately.
+    renderSongs();
 
-  songs.push({
-    id:'song_' + current,
-    title:title,
-    pdfPage:current,
-    image:canvas.toDataURL('image/jpeg',0.9)
-  });
+    // Advance to the next physical PDF page.
+    current++;
 
-  renderSongs();
+    $('title').value = '';
 
-  current++;
-  await showPage();
+    await showPage();
+
+  } catch(err) {
+    $('fileInfo').textContent =
+      'Error: ' + err.message;
+  } finally {
+    saving = false;
+    $('saveNext').disabled = false;
+    $('saveNext').textContent = 'Save song & Next page →';
+  }
 };
 
-// Skip without saving.
+// Skip current page.
 $('skip').onclick = async () => {
-  current++;
+  if (current >= lastPage) {
+    current = lastPage + 1;
+  } else {
+    current++;
+  }
+
   await showPage();
 };
 
-// Imported songs list.
+// Render imported songs.
 function renderSongs() {
   const box = $('saved');
   box.innerHTML = '';
@@ -377,49 +418,85 @@ function renderSongs() {
     page.className = 'mut';
     page.textContent = 'PDF page ' + song.pdfPage;
 
-    const remove = document.createElement('button');
-    remove.className = 'secondary';
-    remove.textContent = 'Delete';
+    const del = document.createElement('button');
+    del.className = 'secondary';
+    del.textContent = 'Delete';
 
-    remove.onclick = () => {
+    del.onclick = () => {
       songs.splice(index,1);
       renderSongs();
     };
 
-    div.append(name,page,remove);
+    div.append(name,page,del);
     box.append(div);
   });
 
-  $('count').textContent =
-    songs.length + ' songs';
-
-  $('export').disabled = songs.length===0;
+  $('count').textContent = songs.length + ' songs';
+  $('export').disabled = songs.length === 0;
 }
 
-// Export searchable song metadata and original page images.
-$('export').onclick = () => {
-  const data = {
-    formatVersion:1,
-    source:'JamRoom PDF Importer',
-    songs
-  };
+// Export untouched original PDF + song metadata.
+$('export').onclick = async () => {
+  if (!songs.length || !originalPdfBytes) return;
 
-  const blob = new Blob(
-    [JSON.stringify(data)],
-    {type:'application/json'}
-  );
+  $('export').disabled = true;
+  $('export').textContent = 'Creating ZIP...';
 
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  try {
+    const zip = new JSZip();
 
-  a.href = url;
-  a.download = 'jamroom-songs.json';
+    // Store original PDF bytes directly.
+    // No canvas, image conversion, JPEG or PNG compression.
+    zip.file(
+      'original/' + originalFileName,
+      originalPdfBytes
+    );
 
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+    const data = {
+      formatVersion: 2,
+      sourcePdf: 'original/' + originalFileName,
+      pageNumbering: '1-based PDF file index',
+      imageStorage: 'Original PDF pages',
+      songs: songs.map(song => ({
+        id: song.id,
+        title: song.title,
+        pdfPage: song.pdfPage
+      }))
+    };
 
-  setTimeout(() => URL.revokeObjectURL(url),1000);
+    zip.file(
+      'songs.json',
+      JSON.stringify(data,null,2)
+    );
+
+    const blob = await zip.generateAsync({
+      type:'blob',
+      compression:'DEFLATE',
+      compressionOptions:{level:5}
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = 'jamroom-import.zip';
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url),30000);
+
+    $('fileInfo').textContent =
+      'Export successful! Original PDF preserved.';
+
+  } catch(err) {
+    $('fileInfo').textContent =
+      'Export error: ' + err.message;
+  }
+
+  $('export').disabled = songs.length === 0;
+  $('export').textContent = 'Download original PDF + songs';
 };
 
 </script>
