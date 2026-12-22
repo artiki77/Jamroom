@@ -6,60 +6,128 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0d14">
 <title>JamRoom Importer</title>
+
 <style>
-body{margin:0;padding:20px;background:#0b0d14;color:#f4f5f8;font:16px -apple-system,system-ui,Arial}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;
+  background:#0b0d14;color:#f4f5f8;
+  font:16px -apple-system,system-ui,Arial
+}
 main{max-width:600px;margin:auto}
-.card{background:#171a26;border:1px solid #2a2f42;border-radius:16px;padding:16px;margin:14px 0}
-input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #2a2f42;margin:5px 0;width:100%;box-sizing:border-box}
+.card{
+  background:#171a26;border:1px solid #2a2f42;
+  border-radius:16px;padding:16px;margin:14px 0
+}
+input,button{
+  font:inherit;padding:12px;border-radius:10px;
+  border:1px solid #2a2f42;margin:5px 0;
+  width:100%;box-sizing:border-box
+}
 input{background:#0b0d14;color:white}
 button{background:#1f2333;color:white;font-weight:600}
 button.primary{background:#ffb627;color:#1a1206;border:0}
 button:disabled{opacity:.4}
 .mut{color:#8d93a8;font-size:14px}
-.err{color:#ff5d6c}
-canvas{width:100%;height:auto;background:white;margin-top:12px;border-radius:8px}
+.err{color:#ff5d6c;font-size:14px}
+.success{color:#69d99a;font-size:14px}
+canvas{
+  display:block;width:100%;height:auto;
+  background:white;margin-top:12px;border-radius:8px
+}
 .row{display:flex;gap:8px}
-.row>*{flex:1}
+.row>*{flex:1;min-width:0}
+.progress{
+  height:7px;background:#2a2f42;
+  border-radius:10px;overflow:hidden;margin:12px 0
+}
+.progress div{
+  height:100%;background:#ffb627;
+  width:0%;transition:width .2s
+}
+label{display:block;margin-top:12px}
 </style>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
+
 <body>
 <main>
+
 <h1>🎸 JamRoom – ייבוא שירים</h1>
+
 <div class="card">
-  <div>קוד החדר</div>
+  <b>התחברות לחדר</b>
   <input id="roomCode" maxlength="5" placeholder="ABCDE" autocomplete="off">
   <button id="connectBtn" class="primary">התחבר לחדר</button>
   <div id="status" class="mut">מתחבר ל־Firebase...</div>
 </div>
 
 <div class="card">
-  <div>בחר קובץ PDF</div>
+  <b>בחירת ספר שירים</b>
+
   <input id="pdfFile" type="file" accept="application/pdf,.pdf">
+
   <div id="pdfInfo" class="mut"></div>
+
   <div class="row">
-    <div><label class="mut">עמוד ראשון</label><input id="startPage" type="number" min="1" value="1"></div>
-    <div><label class="mut">עמוד אחרון</label><input id="endPage" type="number" min="1" value="1"></div>
+    <div>
+      <label class="mut">עמוד ראשון</label>
+      <input id="startPage" type="number" min="1" value="1">
+    </div>
+    <div>
+      <label class="mut">עמוד אחרון</label>
+      <input id="endPage" type="number" min="1" value="1">
+    </div>
   </div>
-  <button id="startBtn" class="primary" disabled>התחל ייבוא PDF</button>
+
+  <button id="startBtn" class="primary" disabled>
+    העלה PDF והתחל לייבא
+  </button>
 </div>
 
 <div id="editor" class="card" hidden>
-  <div class="mut" id="pageInfo"></div>
-  <canvas id="preview"></canvas>
-  <label>שם השיר</label>
-  <input id="songTitle" placeholder="שם השיר">
+
   <div class="row">
-    <button id="prevBtn">הקודם</button>
-    <button id="nextBtn">דלג</button>
+    <div>
+      <b>בדיקת שיר</b>
+      <div id="pageInfo" class="mut"></div>
+    </div>
+    <div style="text-align:left">
+      <span id="savedCount" class="mut">0 נשמרו</span>
+    </div>
   </div>
-  <button id="saveBtn" class="primary">שמור שיר בספרייה</button>
+
+  <div class="progress">
+    <div id="progressBar"></div>
+  </div>
+
+  <canvas id="preview"></canvas>
+
+  <label><b>שם השיר</b></label>
+  <input id="songTitle" placeholder="הזן את שם השיר">
+
+  <div class="mut">
+    בדוק שהשם נכון לפני השמירה. אפשר לשנות אותו ידנית.
+  </div>
+
+  <div class="row" style="margin-top:12px">
+    <button id="prevBtn">← הקודם</button>
+    <button id="skipBtn">דלג על השיר</button>
+  </div>
+
+  <button id="saveBtn" class="primary">
+    ✓ אשר ושמור שיר
+  </button>
+
   <div id="saveStatus" class="mut"></div>
+
 </div>
+
 </main>
 
 <script>
@@ -73,17 +141,31 @@ const FIREBASE_CONFIG={
 };
 
 firebase.initializeApp(FIREBASE_CONFIG);
+
 const db=firebase.firestore();
 const auth=firebase.auth();
 const storage=firebase.storage();
+
 db.settings({experimentalForceLongPolling:true});
 
 pdfjsLib.GlobalWorkerOptions.workerSrc=
-  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
 const $=id=>document.getElementById(id);
-let uid=null,room=null,pdf=null,file=null,pdfPath=null;
-let current=1,start=1,end=1,busy=false;
+
+let uid=null;
+let room=null;
+let pdf=null;
+let file=null;
+let pdfPath=null;
+
+let current=1;
+let start=1;
+let end=1;
+
+let busy=false;
+let savedCount=0;
+let skippedCount=0;
 
 const roomRef=()=>db.collection("rooms").doc(room);
 
@@ -92,148 +174,339 @@ function status(t,error=false){
   $("status").className=error?"err":"mut";
 }
 
+function saveStatus(t,type="mut"){
+  $("saveStatus").textContent=t;
+  $("saveStatus").className=type;
+}
+
+// Firebase authentication
+
 auth.onAuthStateChanged(u=>{
   uid=u?u.uid:null;
   status(uid?"מחובר ל־Firebase. הזן קוד חדר.":"מתחבר...");
 });
+
 auth.signInAnonymously().catch(e=>status(e.message,true));
+
+// Connect to room
 
 $("connectBtn").onclick=async()=>{
   try{
     if(!uid)throw new Error("ממתין להתחברות ל־Firebase");
+
     const c=$("roomCode").value.trim().toUpperCase();
-    if(!/^[A-Z0-9]{5}$/.test(c))throw new Error("קוד חדר לא תקין");
+
+    if(!/^[A-Z0-9]{5}$/.test(c))
+      throw new Error("קוד חדר לא תקין");
+
     const d=await db.collection("rooms").doc(c).get();
+
     if(!d.exists)throw new Error("החדר לא נמצא");
     if(d.data().closed)throw new Error("החדר סגור");
-    if(d.data().adminUid!==uid)
-      throw new Error("המשתמש הזה אינו מנהל החדר. פתח את האתר באותו דפדפן ובאותו פרופיל שבו יצרת את החדר.");
+
+    if(d.data().adminUid!==uid){
+      throw new Error(
+        "המשתמש אינו מנהל החדר. פתח את האתר באותו דפדפן ובאותו פרופיל שבו יצרת את החדר."
+      );
+    }
+
     room=c;
+
     status("מחובר לחדר "+c+" כמנהל");
+
     $("connectBtn").disabled=true;
     $("roomCode").disabled=true;
     $("startBtn").disabled=!file;
-  }catch(e){status(e.message,true)}
+
+  }catch(e){
+    status(e.message,true);
+  }
 };
+
+// Select PDF
 
 $("pdfFile").onchange=async e=>{
   file=e.target.files[0];
-  pdf=null;pdfPath=null;
+
+  pdf=null;
+  pdfPath=null;
+
   $("editor").hidden=true;
   $("startBtn").disabled=true;
+  $("pdfInfo").textContent="";
+
   if(!file)return;
+
   try{
-    if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))
+    if(
+      file.type!=="application/pdf"&&
+      !file.name.toLowerCase().endsWith(".pdf")
+    ){
       throw new Error("יש לבחור קובץ PDF");
+    }
+
     const bytes=await file.arrayBuffer();
-    pdf=await pdfjsLib.getDocument({data:new Uint8Array(bytes)}).promise;
-    $("pdfInfo").textContent=`${file.name} · ${pdf.numPages} עמודים · ${(file.size/1024/1024).toFixed(1)} MB`;
+
+    pdf=await pdfjsLib.getDocument({
+      data:new Uint8Array(bytes)
+    }).promise;
+
+    $("pdfInfo").textContent=
+      `${file.name} · ${pdf.numPages} עמודים · ${(file.size/1024/1024).toFixed(1)} MB`;
+
     $("startPage").max=pdf.numPages;
     $("endPage").max=pdf.numPages;
     $("endPage").value=pdf.numPages;
+
+    $("startPage").value=1;
+
     $("startBtn").disabled=!room;
-  }catch(e){$("pdfInfo").textContent="שגיאה בפתיחת PDF: "+e.message}
+
+  }catch(e){
+    $("pdfInfo").textContent="שגיאה בפתיחת PDF: "+e.message;
+  }
 };
+
+// Start importing
 
 $("startBtn").onclick=async()=>{
   try{
     if(!room||!uid)throw new Error("התחבר קודם לחדר");
     if(!file||!pdf)throw new Error("בחר קובץ PDF");
+
     start=Number($("startPage").value);
     end=Number($("endPage").value);
-    if(!Number.isInteger(start)||!Number.isInteger(end)||start<1||end>pdf.numPages||start>end)
+
+    if(
+      !Number.isInteger(start)||
+      !Number.isInteger(end)||
+      start<1||
+      end>pdf.numPages||
+      start>end
+    ){
       throw new Error("טווח העמודים אינו תקין");
+    }
+
     $("startBtn").disabled=true;
-    status("מעלה את קובץ ה־PDF המקורי...");
-    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const unique=Date.now()+"_"+Math.random().toString(36).slice(2,8);
-    pdfPath=`rooms/${room}/songbooks/${unique}_${safeName}`;
-    await storage.ref(pdfPath).put(file,{
-      contentType:"application/pdf"
-    });
+
+    // Upload the original PDF only once.
+
+    if(!pdfPath){
+      status("מעלה את קובץ ה־PDF המקורי...");
+
+      const safeName=file.name.replace(
+        /[^a-zA-Z0-9._-]/g,"_"
+      );
+
+      const unique=
+        Date.now()+"_"+Math.random().toString(36).slice(2,8);
+
+      pdfPath=
+        `rooms/${room}/songbooks/${unique}_${safeName}`;
+
+      await storage.ref(pdfPath).put(file,{
+        contentType:"application/pdf"
+      });
+    }
+
     current=start;
+    savedCount=0;
+    skippedCount=0;
+
+    $("savedCount").textContent="0 נשמרו";
+
     $("editor").hidden=false;
+
     await showPage();
-    status("הקובץ הועלה. אפשר לשמור שירים.");
+
+    status("הקובץ הועלה בהצלחה. אפשר להתחיל לאשר שירים.");
+
   }catch(e){
     status(e.message,true);
     $("startBtn").disabled=false;
   }
 };
 
+// Display current PDF page
+
 async function showPage(){
   const page=await pdf.getPage(current);
+
   const canvas=$("preview");
+  const context=canvas.getContext("2d");
+
   const viewport=page.getViewport({scale:1.5});
+
   canvas.width=Math.floor(viewport.width);
   canvas.height=Math.floor(viewport.height);
+
   await page.render({
-    canvasContext:canvas.getContext("2d"),
+    canvasContext:context,
     viewport
   }).promise;
-  $("pageInfo").textContent=`עמוד ${current} מתוך ${end}`;
+
+  $("pageInfo").textContent=
+    `עמוד ${current} מתוך ${end}`;
+
   $("songTitle").value=await extractTitle(page);
+
   $("prevBtn").disabled=current<=start;
-  $("nextBtn").textContent=current>=end?"סיום":"דלג לעמוד הבא";
+
+  $("skipBtn").textContent=
+    current>=end?"סיים ייבוא":"דלג על השיר →";
+
+  updateProgress();
+
+  saveStatus("");
 }
+
+// Improved title extraction
 
 async function extractTitle(page){
   try{
     const content=await page.getTextContent();
-    const items=content.items.filter(x=>x.str&&x.str.trim());
-    const candidates=items
+
+    const items=content.items
+      .filter(x=>x.str&&x.str.trim())
       .filter(x=>x.str.trim().length>1)
-      .filter(x=>!/^([A-G][#b]?[0-9mM+\/-]*\s*)+$/.test(x.str.trim()))
-      .sort((a,b)=>(b.height||0)-(a.height||0));
+      .filter(x=>!/^([A-G][#b]?[0-9mM+\/-]*\s*)+$/.test(x.str.trim()));
+
+    if(!items.length)return "";
+
+    // Prefer larger text, which is usually the song title.
+
+    items.sort((a,b)=>{
+      const ah=a.height||0;
+      const bh=b.height||0;
+      return bh-ah;
+    });
+
+    const maxHeight=items[0].height||0;
+
+    const candidates=items.filter(x=>
+      (x.height||0)>=maxHeight*0.85
+    );
+
+    // Among similarly sized text, prefer text near
+    // the top of the PDF page.
+
+    candidates.sort((a,b)=>
+      (b.transform?.[5]||0)-(a.transform?.[5]||0)
+    );
+
     return candidates[0]?.str.trim().slice(0,100)||"";
-  }catch(e){return ""}
+
+  }catch(e){
+    return "";
+  }
 }
 
-$("prevBtn").onclick=async()=>{
-  if(current>start){current--;await showPage()}
-};
+// Progress
 
-$("nextBtn").onclick=async()=>{
-  if(current<end){current++;await showPage()}
-  else{
+function updateProgress(){
+  const total=end-start+1;
+  const processed=savedCount+skippedCount;
+  const percent=Math.min(100,processed/total*100);
+
+  $("progressBar").style.width=percent+"%";
+
+  $("savedCount").textContent=
+    `${savedCount} נשמרו · ${skippedCount} דולגו`;
+}
+
+// Move to next page
+
+async function advance(){
+  if(current<end){
+    current++;
+    await showPage();
+  }else{
     $("editor").hidden=true;
-    status("הגעת לסוף טווח העמודים.");
+
+    $("progressBar").style.width="100%";
+
+    status(
+      `הייבוא הסתיים. נשמרו ${savedCount} שירים ודולגו ${skippedCount} עמודים.`
+    );
+  }
+}
+
+// Previous page
+
+$("prevBtn").onclick=async()=>{
+  if(busy)return;
+
+  if(current>start){
+    current--;
+    await showPage();
   }
 };
 
+// Skip page
+
+$("skipBtn").onclick=async()=>{
+  if(busy)return;
+
+  if(!confirm("לדלג על העמוד הזה בלי לשמור אותו?"))return;
+
+  skippedCount++;
+  updateProgress();
+
+  await advance();
+};
+
+// Save song
+
 $("saveBtn").onclick=async()=>{
   if(busy)return;
+
   const title=$("songTitle").value.trim();
-  if(!title){$("saveStatus").textContent="צריך להזין שם שיר";return}
+
+  if(!title){
+    saveStatus("צריך להזין שם שיר","err");
+    return;
+  }
+
   busy=true;
+
   $("saveBtn").disabled=true;
-  $("saveStatus").textContent="שומר...";
+  $("skipBtn").disabled=true;
+  $("prevBtn").disabled=true;
+
+  saveStatus("שומר שיר...");
+
   try{
     await roomRef().collection("songs").add({
-      title,
+      title:title,
       artist:"",
       key:"",
       type:"pdf",
-      pdfPath,
+      pdfPath:pdfPath,
       pdfPage:current,
       sourcePdfName:file.name,
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
-    $("saveStatus").textContent="השיר נשמר בהצלחה ✓";
-    if(current<end){
-      current++;
-      await showPage();
-    }else{
-      $("editor").hidden=true;
-      status("הייבוא הסתיים בהצלחה.");
-    }
+
+    savedCount++;
+    updateProgress();
+
+    saveStatus("השיר נשמר בהצלחה ✓","success");
+
+    await advance();
+
   }catch(e){
-    $("saveStatus").textContent="שגיאה בשמירה: "+e.message;
+    saveStatus("שגיאה בשמירה: "+e.message,"err");
+
   }finally{
     busy=false;
+
     $("saveBtn").disabled=false;
+    $("skipBtn").disabled=false;
+
+    $("prevBtn").disabled=current<=start;
   }
 };
+
 </script>
 </body>
 </html>
