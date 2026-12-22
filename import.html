@@ -9,21 +9,10 @@
 
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;padding:20px;
-  background:#0b0d14;color:#f4f5f8;
-  font:16px -apple-system,system-ui,Arial
-}
+body{margin:0;padding:20px;background:#0b0d14;color:#f4f5f8;font:16px -apple-system,system-ui,Arial}
 main{max-width:600px;margin:auto}
-.card{
-  background:#171a26;border:1px solid #2a2f42;
-  border-radius:16px;padding:16px;margin:14px 0
-}
-input,button{
-  font:inherit;padding:12px;border-radius:10px;
-  border:1px solid #2a2f42;margin:5px 0;
-  width:100%;box-sizing:border-box
-}
+.card{background:#171a26;border:1px solid #2a2f42;border-radius:16px;padding:16px;margin:14px 0}
+input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #2a2f42;margin:5px 0;width:100%}
 input{background:#0b0d14;color:white}
 button{background:#1f2333;color:white;font-weight:600}
 button.primary{background:#ffb627;color:#1a1206;border:0}
@@ -31,20 +20,11 @@ button:disabled{opacity:.4}
 .mut{color:#8d93a8;font-size:14px}
 .err{color:#ff5d6c;font-size:14px}
 .success{color:#69d99a;font-size:14px}
-canvas{
-  display:block;width:100%;height:auto;
-  background:white;margin-top:12px;border-radius:8px
-}
+canvas{display:block;width:100%;height:auto;background:white;margin-top:12px;border-radius:8px}
 .row{display:flex;gap:8px}
 .row>*{flex:1;min-width:0}
-.progress{
-  height:7px;background:#2a2f42;
-  border-radius:10px;overflow:hidden;margin:12px 0
-}
-.progress div{
-  height:100%;background:#ffb627;
-  width:0%;transition:width .2s
-}
+.progress{height:7px;background:#2a2f42;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:#ffb627;width:0%;transition:width .2s}
 label{display:block;margin-top:12px}
 </style>
 
@@ -57,21 +37,17 @@ label{display:block;margin-top:12px}
 
 <body>
 <main>
-
 <h1>🎸 JamRoom – ייבוא שירים</h1>
 
 <div class="card">
-  <b>התחברות לחדר</b>
-  <input id="roomCode" maxlength="5" placeholder="ABCDE" autocomplete="off">
-  <button id="connectBtn" class="primary">התחבר לחדר</button>
+  <b>ספריית השירים המשותפת</b>
   <div id="status" class="mut">מתחבר ל־Firebase...</div>
+  <div class="mut">שירים שתייבא כאן יופיעו בספרייה בכל חדרי JamRoom.</div>
 </div>
 
 <div class="card">
   <b>בחירת ספר שירים</b>
-
   <input id="pdfFile" type="file" accept="application/pdf,.pdf">
-
   <div id="pdfInfo" class="mut"></div>
 
   <div class="row">
@@ -85,13 +61,10 @@ label{display:block;margin-top:12px}
     </div>
   </div>
 
-  <button id="startBtn" class="primary" disabled>
-    העלה PDF והתחל לייבא
-  </button>
+  <button id="startBtn" class="primary" disabled>העלה PDF והתחל לייבא</button>
 </div>
 
 <div id="editor" class="card" hidden>
-
   <div class="row">
     <div>
       <b>בדיקת שיר</b>
@@ -102,32 +75,21 @@ label{display:block;margin-top:12px}
     </div>
   </div>
 
-  <div class="progress">
-    <div id="progressBar"></div>
-  </div>
-
+  <div class="progress"><div id="progressBar"></div></div>
   <canvas id="preview"></canvas>
 
   <label><b>שם השיר</b></label>
   <input id="songTitle" placeholder="הזן את שם השיר">
-
-  <div class="mut">
-    בדוק שהשם נכון לפני השמירה. אפשר לשנות אותו ידנית.
-  </div>
+  <div class="mut">בדוק שהשם נכון לפני השמירה. אפשר לשנות אותו ידנית.</div>
 
   <div class="row" style="margin-top:12px">
     <button id="prevBtn">← הקודם</button>
     <button id="skipBtn">דלג על השיר</button>
   </div>
 
-  <button id="saveBtn" class="primary">
-    ✓ אשר ושמור שיר
-  </button>
-
+  <button id="saveBtn" class="primary">✓ אשר ושמור שיר</button>
   <div id="saveStatus" class="mut"></div>
-
 </div>
-
 </main>
 
 <script>
@@ -154,20 +116,15 @@ pdfjsLib.GlobalWorkerOptions.workerSrc=
 const $=id=>document.getElementById(id);
 
 let uid=null;
-let room=null;
 let pdf=null;
 let file=null;
 let pdfPath=null;
-
 let current=1;
 let start=1;
 let end=1;
-
 let busy=false;
 let savedCount=0;
 let skippedCount=0;
-
-const roomRef=()=>db.collection("rooms").doc(room);
 
 function status(t,error=false){
   $("status").textContent=t;
@@ -179,77 +136,34 @@ function saveStatus(t,type="mut"){
   $("saveStatus").className=type;
 }
 
-// Firebase authentication
+function updateStartButton(){
+  $("startBtn").disabled=!(uid&&file&&pdf);
+}
 
 auth.onAuthStateChanged(u=>{
   uid=u?u.uid:null;
-  status(uid?"מחובר ל־Firebase. הזן קוד חדר.":"מתחבר...");
+  status(uid?"מחובר. אפשר לייבא שירים לספרייה המשותפת.":"מתחבר...");
+  updateStartButton();
 });
 
 auth.signInAnonymously().catch(e=>status(e.message,true));
 
-// Connect to room
-
-$("connectBtn").onclick=async()=>{
-  try{
-    if(!uid)throw new Error("ממתין להתחברות ל־Firebase");
-
-    const c=$("roomCode").value.trim().toUpperCase();
-
-    if(!/^[A-Z0-9]{5}$/.test(c))
-      throw new Error("קוד חדר לא תקין");
-
-    const d=await db.collection("rooms").doc(c).get();
-
-    if(!d.exists)throw new Error("החדר לא נמצא");
-    if(d.data().closed)throw new Error("החדר סגור");
-
-    if(d.data().adminUid!==uid){
-      throw new Error(
-        "המשתמש אינו מנהל החדר. פתח את האתר באותו דפדפן ובאותו פרופיל שבו יצרת את החדר."
-      );
-    }
-
-    room=c;
-
-    status("מחובר לחדר "+c+" כמנהל");
-
-    $("connectBtn").disabled=true;
-    $("roomCode").disabled=true;
-    $("startBtn").disabled=!file;
-
-  }catch(e){
-    status(e.message,true);
-  }
-};
-
-// Select PDF
-
 $("pdfFile").onchange=async e=>{
   file=e.target.files[0];
-
   pdf=null;
   pdfPath=null;
-
   $("editor").hidden=true;
-  $("startBtn").disabled=true;
   $("pdfInfo").textContent="";
+  updateStartButton();
 
   if(!file)return;
 
   try{
-    if(
-      file.type!=="application/pdf"&&
-      !file.name.toLowerCase().endsWith(".pdf")
-    ){
+    if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))
       throw new Error("יש לבחור קובץ PDF");
-    }
 
     const bytes=await file.arrayBuffer();
-
-    pdf=await pdfjsLib.getDocument({
-      data:new Uint8Array(bytes)
-    }).promise;
+    pdf=await pdfjsLib.getDocument({data:new Uint8Array(bytes)}).promise;
 
     $("pdfInfo").textContent=
       `${file.name} · ${pdf.numPages} עמודים · ${(file.size/1024/1024).toFixed(1)} MB`;
@@ -257,52 +171,35 @@ $("pdfFile").onchange=async e=>{
     $("startPage").max=pdf.numPages;
     $("endPage").max=pdf.numPages;
     $("endPage").value=pdf.numPages;
-
     $("startPage").value=1;
 
-    $("startBtn").disabled=!room;
-
+    updateStartButton();
   }catch(e){
     $("pdfInfo").textContent="שגיאה בפתיחת PDF: "+e.message;
   }
 };
 
-// Start importing
-
 $("startBtn").onclick=async()=>{
   try{
-    if(!room||!uid)throw new Error("התחבר קודם לחדר");
+    if(!uid)throw new Error("ממתין להתחברות ל־Firebase");
     if(!file||!pdf)throw new Error("בחר קובץ PDF");
 
     start=Number($("startPage").value);
     end=Number($("endPage").value);
 
-    if(
-      !Number.isInteger(start)||
-      !Number.isInteger(end)||
-      start<1||
-      end>pdf.numPages||
-      start>end
-    ){
+    if(!Number.isInteger(start)||!Number.isInteger(end)||
+       start<1||end>pdf.numPages||start>end)
       throw new Error("טווח העמודים אינו תקין");
-    }
 
     $("startBtn").disabled=true;
-
-    // Upload the original PDF only once.
 
     if(!pdfPath){
       status("מעלה את קובץ ה־PDF המקורי...");
 
-      const safeName=file.name.replace(
-        /[^a-zA-Z0-9._-]/g,"_"
-      );
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const unique=Date.now()+"_"+Math.random().toString(36).slice(2,8);
 
-      const unique=
-        Date.now()+"_"+Math.random().toString(36).slice(2,8);
-
-      pdfPath=
-        `rooms/${room}/songbooks/${unique}_${safeName}`;
+      pdfPath=`global-songbooks/${uid}/${unique}_${safeName}`;
 
       await storage.ref(pdfPath).put(file,{
         contentType:"application/pdf"
@@ -314,58 +211,38 @@ $("startBtn").onclick=async()=>{
     skippedCount=0;
 
     $("savedCount").textContent="0 נשמרו";
-
     $("editor").hidden=false;
 
     await showPage();
-
-    status("הקובץ הועלה בהצלחה. אפשר להתחיל לאשר שירים.");
-
+    status("הקובץ הועלה. אפשר להתחיל לאשר שירים.");
   }catch(e){
     status(e.message,true);
-    $("startBtn").disabled=false;
+    updateStartButton();
   }
 };
 
-// Display current PDF page
-
 async function showPage(){
   const page=await pdf.getPage(current);
-
   const canvas=$("preview");
   const context=canvas.getContext("2d");
-
   const viewport=page.getViewport({scale:1.5});
 
   canvas.width=Math.floor(viewport.width);
   canvas.height=Math.floor(viewport.height);
 
-  await page.render({
-    canvasContext:context,
-    viewport
-  }).promise;
+  await page.render({canvasContext:context,viewport}).promise;
 
-  $("pageInfo").textContent=
-    `עמוד ${current} מתוך ${end}`;
-
+  $("pageInfo").textContent=`עמוד ${current} מתוך ${end}`;
   $("songTitle").value=await extractTitle(page);
-
   $("prevBtn").disabled=current<=start;
-
-  $("skipBtn").textContent=
-    current>=end?"סיים ייבוא":"דלג על השיר →";
-
+  $("skipBtn").textContent=current>=end?"סיים ייבוא":"דלג על השיר →";
   updateProgress();
-
   saveStatus("");
 }
-
-// Improved title extraction
 
 async function extractTitle(page){
   try{
     const content=await page.getTextContent();
-
     const items=content.items
       .filter(x=>x.str&&x.str.trim())
       .filter(x=>x.str.trim().length>1)
@@ -373,48 +250,23 @@ async function extractTitle(page){
 
     if(!items.length)return "";
 
-    // Prefer larger text, which is usually the song title.
-
-    items.sort((a,b)=>{
-      const ah=a.height||0;
-      const bh=b.height||0;
-      return bh-ah;
-    });
-
+    items.sort((a,b)=>(b.height||0)-(a.height||0));
     const maxHeight=items[0].height||0;
-
-    const candidates=items.filter(x=>
-      (x.height||0)>=maxHeight*0.85
-    );
-
-    // Among similarly sized text, prefer text near
-    // the top of the PDF page.
-
-    candidates.sort((a,b)=>
-      (b.transform?.[5]||0)-(a.transform?.[5]||0)
-    );
+    const candidates=items.filter(x=>(x.height||0)>=maxHeight*0.85);
+    candidates.sort((a,b)=>(b.transform?.[5]||0)-(a.transform?.[5]||0));
 
     return candidates[0]?.str.trim().slice(0,100)||"";
-
   }catch(e){
     return "";
   }
 }
 
-// Progress
-
 function updateProgress(){
   const total=end-start+1;
   const processed=savedCount+skippedCount;
-  const percent=Math.min(100,processed/total*100);
-
-  $("progressBar").style.width=percent+"%";
-
-  $("savedCount").textContent=
-    `${savedCount} נשמרו · ${skippedCount} דולגו`;
+  $("progressBar").style.width=Math.min(100,processed/total*100)+"%";
+  $("savedCount").textContent=`${savedCount} נשמרו · ${skippedCount} דולגו`;
 }
-
-// Move to next page
 
 async function advance(){
   if(current<end){
@@ -422,91 +274,69 @@ async function advance(){
     await showPage();
   }else{
     $("editor").hidden=true;
-
     $("progressBar").style.width="100%";
-
-    status(
-      `הייבוא הסתיים. נשמרו ${savedCount} שירים ודולגו ${skippedCount} עמודים.`
-    );
+    status(`הייבוא הסתיים. נשמרו ${savedCount} שירים ודולגו ${skippedCount} עמודים.`);
+    updateStartButton();
   }
 }
 
-// Previous page
-
 $("prevBtn").onclick=async()=>{
   if(busy)return;
-
   if(current>start){
     current--;
     await showPage();
   }
 };
 
-// Skip page
-
 $("skipBtn").onclick=async()=>{
   if(busy)return;
-
   if(!confirm("לדלג על העמוד הזה בלי לשמור אותו?"))return;
-
   skippedCount++;
   updateProgress();
-
   await advance();
 };
-
-// Save song
 
 $("saveBtn").onclick=async()=>{
   if(busy)return;
 
   const title=$("songTitle").value.trim();
-
   if(!title){
     saveStatus("צריך להזין שם שיר","err");
     return;
   }
 
   busy=true;
-
   $("saveBtn").disabled=true;
   $("skipBtn").disabled=true;
   $("prevBtn").disabled=true;
-
   saveStatus("שומר שיר...");
 
   try{
-    await roomRef().collection("songs").add({
-      title:title,
+    await db.collection("globalSongs").add({
+      title,
       artist:"",
       key:"",
       type:"pdf",
-      pdfPath:pdfPath,
+      pdfPath,
       pdfPage:current,
       sourcePdfName:file.name,
+      uploadedBy:uid,
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
 
     savedCount++;
     updateProgress();
-
-    saveStatus("השיר נשמר בהצלחה ✓","success");
-
+    saveStatus("השיר נשמר בספרייה המשותפת ✓","success");
     await advance();
-
   }catch(e){
     saveStatus("שגיאה בשמירה: "+e.message,"err");
-
   }finally{
     busy=false;
-
     $("saveBtn").disabled=false;
     $("skipBtn").disabled=false;
-
     $("prevBtn").disabled=current<=start;
   }
 };
-
 </script>
 </body>
 </html>
