@@ -6,32 +6,255 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d14">
 <title>JamRoom</title>
+
 <style>
-:root{--bg:#0b0d14;--card:#171a26;--card2:#1f2333;--tx:#f4f5f8;--mut:#8d93a8;--ac:#ffb627;--ac2:#ff7a45;--bad:#ff5d6c;--line:#2a2f42}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;color:var(--tx);font:16px -apple-system,system-ui,"Segoe UI",Arial,sans-serif;min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,#2a1d3f 0,transparent 60%),radial-gradient(700px 400px at 0% 0%,#14263f 0,transparent 55%),var(--bg);padding-top:env(safe-area-inset-top)}
-.w{max-width:560px;margin:0 auto;padding:16px 16px 110px}
-h1{font-size:34px;margin:18px 0 4px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
-h2{margin:0;font-size:22px}.sub{color:var(--mut);margin:0 0 14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 6px 20px #0005}
-input,textarea{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;margin:5px 0}
-input:focus,textarea:focus{outline:2px solid var(--ac);border-color:transparent}
-button{padding:12px 16px;border:0;border-radius:12px;background:var(--card2);color:var(--tx);font:inherit;font-weight:600}
-button:active{transform:scale(.97)}button:disabled{opacity:.4}
-button.p{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#1a1206}button.d{background:var(--bad);color:#fff}
-button.s{padding:8px 12px;font-size:14px;border-radius:10px}button.b{width:100%}
-.r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.mut{color:var(--mut);font-size:14px}
-.em{font-size:28px;padding:6px 9px;background:var(--card2);border-radius:14px}.em.on{background:var(--ac);box-shadow:0 0 0 2px #fff3}
-.code{letter-spacing:6px;text-align:center;font-size:22px;font-weight:700;direction:ltr}
-.bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0b0d14ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);max-width:560px;margin:0 auto}
-.bar button{flex:1;background:none;color:var(--mut);padding:10px 4px;font-size:14px}.bar .on{background:var(--card2);color:var(--ac)}
-.tb{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:12px;padding:4px 6px}.tb b{min-width:24px;text-align:center;direction:ltr}
-.song{line-height:1.35}.ln{min-height:1.4em;margin:.5em 0;white-space:pre-wrap}
-.sg{display:inline-flex;flex-direction:column;vertical-align:bottom}
-.ch{color:var(--ac);font-weight:800;font-size:1.1em;min-height:1.25em;direction:ltr;text-align:start}
-.pill{background:var(--card2);border-radius:20px;padding:3px 10px;font-size:13px;color:var(--ac);direction:ltr;display:inline-block}
-.err{color:var(--bad);margin:8px 0}.crown{font-size:14px}
-.pdf-page{display:block;width:100%;height:auto;background:white;border-radius:8px;margin-top:12px}
+:root{
+--bg:#0b0d14;
+--card:#171a26;
+--card2:#1f2333;
+--tx:#f4f5f8;
+--mut:#8d93a8;
+--ac:#ffb627;
+--ac2:#ff7a45;
+--bad:#ff5d6c;
+--line:#2a2f42
+}
+
+*{
+box-sizing:border-box;
+-webkit-tap-highlight-color:transparent
+}
+
+body{
+margin:0;
+color:var(--tx);
+font:16px -apple-system,system-ui,"Segoe UI",Arial,sans-serif;
+min-height:100vh;
+background:
+radial-gradient(900px 500px at 85% -10%,#2a1d3f 0,transparent 60%),
+radial-gradient(700px 400px at 0% 0%,#14263f 0,transparent 55%),
+var(--bg);
+padding-top:env(safe-area-inset-top)
+}
+
+.w{
+width:100%;
+max-width:560px;
+margin:0 auto;
+padding:16px 16px 110px
+}
+
+h1{
+font-size:34px;
+margin:18px 0 4px;
+background:linear-gradient(90deg,var(--ac),var(--ac2));
+-webkit-background-clip:text;
+background-clip:text;
+color:transparent
+}
+
+h2{margin:0;font-size:22px}
+.sub{color:var(--mut);margin:0 0 14px}
+
+.card{
+background:var(--card);
+border:1px solid var(--line);
+border-radius:18px;
+padding:16px;
+margin:12px 0;
+box-shadow:0 6px 20px #0005;
+min-width:0
+}
+
+input,textarea{
+width:100%;
+padding:13px 14px;
+border-radius:12px;
+border:1px solid var(--line);
+background:var(--bg);
+color:var(--tx);
+font:inherit;
+margin:5px 0
+}
+
+input:focus,textarea:focus{
+outline:2px solid var(--ac);
+border-color:transparent
+}
+
+button{
+padding:12px 16px;
+border:0;
+border-radius:12px;
+background:var(--card2);
+color:var(--tx);
+font:inherit;
+font-weight:600;
+cursor:pointer
+}
+
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:default}
+
+button.p{
+background:linear-gradient(135deg,var(--ac),var(--ac2));
+color:#1a1206
+}
+
+button.d{background:var(--bad);color:#fff}
+button.s{padding:8px 12px;font-size:14px;border-radius:10px}
+button.b{width:100%}
+
+.r{
+display:flex;
+gap:8px;
+align-items:center;
+flex-wrap:wrap
+}
+
+.sp{flex:1;min-width:0}
+.mut{color:var(--mut);font-size:14px}
+.em{
+font-size:28px;
+padding:6px 9px;
+background:var(--card2);
+border-radius:14px
+}
+.em.on{
+background:var(--ac);
+box-shadow:0 0 0 2px #fff3
+}
+
+.code{
+letter-spacing:6px;
+text-align:center;
+font-size:22px;
+font-weight:700;
+direction:ltr
+}
+
+.bar{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+display:flex;
+gap:6px;
+padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+background:#0b0d14ee;
+backdrop-filter:blur(12px);
+-webkit-backdrop-filter:blur(12px);
+border-top:1px solid var(--line);
+width:100%;
+max-width:560px;
+margin:0 auto;
+z-index:10
+}
+
+.bar button{
+flex:1;
+min-width:0;
+background:none;
+color:var(--mut);
+padding:10px 4px;
+font-size:14px
+}
+
+.bar .on{
+background:var(--card2);
+color:var(--ac)
+}
+
+.tb{
+display:flex;
+align-items:center;
+gap:6px;
+background:var(--card2);
+border-radius:12px;
+padding:4px 6px
+}
+
+.tb b{
+min-width:24px;
+text-align:center;
+direction:ltr
+}
+
+.song{line-height:1.35}
+
+.ln{
+min-height:1.4em;
+margin:.5em 0;
+white-space:pre-wrap
+}
+
+.sg{
+display:inline-flex;
+flex-direction:column;
+vertical-align:bottom
+}
+
+.ch{
+color:var(--ac);
+font-weight:800;
+font-size:1.1em;
+min-height:1.25em;
+direction:ltr;
+text-align:start
+}
+
+.pill{
+background:var(--card2);
+border-radius:20px;
+padding:3px 10px;
+font-size:13px;
+color:var(--ac);
+direction:ltr;
+display:inline-block
+}
+
+.err{color:var(--bad);margin:8px 0}
+.crown{font-size:14px}
+
+/* Responsive PDF rendering */
+
+.pdf-container{
+width:100%;
+min-width:0;
+overflow:hidden;
+margin-top:12px;
+border-radius:8px;
+background:white
+}
+
+.pdf-page{
+display:block;
+width:100%;
+max-width:100%;
+height:auto;
+background:white;
+margin:0;
+object-fit:contain;
+touch-action:pan-x pan-y
+}
+
+.pdf-loading{
+color:var(--mut);
+font-size:14px;
+padding:12px 0
+}
+
+@media(max-width:380px){
+.w{padding-left:11px;padding-right:11px}
+.card{padding:12px}
+h1{font-size:29px}
+.bar button{font-size:12px}
+}
+
+@media(min-width:700px){
+.w{padding-top:24px}
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
@@ -42,67 +265,103 @@ button.s{padding:8px 12px;font-size:14px;border-radius:10px}button.b{width:100%}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
 </head>
+
 <body>
 <div id="root"></div>
+
 <script>
-if(typeof firebase==='undefined'||typeof React==='undefined'||typeof ReactDOM==='undefined'||typeof htm==='undefined'||typeof pdfjsLib==='undefined'){
-  document.getElementById('root').innerHTML='<div style="padding:24px;color:#ff5d6c;line-height:1.6">שגיאה בטעינת הספריות. בדוק חיבור לאינטרנט, או חסימת סקריפטים (חוסם פרסומות / VPN), ורענן את הדף.</div>';
-  throw new Error('Libraries failed to load');
+
+if(
+typeof firebase==='undefined'||
+typeof React==='undefined'||
+typeof ReactDOM==='undefined'||
+typeof htm==='undefined'||
+typeof pdfjsLib==='undefined'
+){
+document.getElementById('root').innerHTML=
+'<div style="padding:24px;color:#ff5d6c;line-height:1.6">שגיאה בטעינת הספריות. בדוק חיבור לאינטרנט, או חסימת סקריפטים (חוסם פרסומות / VPN), ורענן את הדף.</div>';
+throw new Error('Libraries failed to load');
 }
+
 window.addEventListener('error',e=>{
-  const r=document.getElementById('root');
-  if(r&&!r.children.length)r.innerHTML='<div style="padding:24px;color:#ff5d6c">שגיאה: '+e.message+'</div>';
+const r=document.getElementById('root');
+if(r&&!r.children.length)
+r.innerHTML='<div style="padding:24px;color:#ff5d6c">שגיאה: '+e.message+'</div>';
 });
 
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyD-ekVg8CBzqT2x55Rz3dgubninrgdhiEc",
-  authDomain: "shishi-jam-10ed0.firebaseapp.com",
-  projectId: "shishi-jam-10ed0",
-  storageBucket: "shishi-jam-10ed0.firebasestorage.app",
-  messagingSenderId: "145023205178",
-  appId: "1:145023205178:web:f46fdfee690203d7019a03"
+const FIREBASE_CONFIG={
+apiKey:"AIzaSyD-ekVg8CBzqT2x55Rz3dgubninrgdhiEc",
+authDomain:"shishi-jam-10ed0.firebaseapp.com",
+projectId:"shishi-jam-10ed0",
+storageBucket:"shishi-jam-10ed0.firebasestorage.app",
+messagingSenderId:"145023205178",
+appId:"1:145023205178:web:f46fdfee690203d7019a03"
 };
 
 const {useState,useEffect}=React;
 const html=htm.bind(React.createElement);
 
 firebase.initializeApp(FIREBASE_CONFIG);
-const db=firebase.firestore(), auth=firebase.auth(), storage=firebase.storage();
 
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const db=firebase.firestore();
+const auth=firebase.auth();
+const storage=firebase.storage();
+
+pdfjsLib.GlobalWorkerOptions.workerSrc=
+'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 db.settings({experimentalForceLongPolling:true});
+
 const R=c=>db.collection('rooms').doc(c);
 
 const LS={
-  get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},
-  set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},
-  del:k=>{try{localStorage.removeItem(k)}catch(e){}}
+get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},
+set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},
+del:k=>{try{localStorage.removeItem(k)}catch(e){}}
 };
 
 async function hardReset(){
-  try{localStorage.clear()}catch(e){}
-  try{sessionStorage.clear()}catch(e){}
-  try{await auth.signOut()}catch(e){}
-  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
-  try{if(indexedDB.databases){const l=await indexedDB.databases();l.forEach(d=>d.name&&indexedDB.deleteDatabase(d.name))}}catch(e){}
-  location.replace(location.pathname+'?r='+Date.now());
+try{localStorage.clear()}catch(e){}
+try{sessionStorage.clear()}catch(e){}
+try{await auth.signOut()}catch(e){}
+try{
+if(window.caches){
+const ks=await caches.keys();
+await Promise.all(ks.map(k=>caches.delete(k)));
+}
+}catch(e){}
+try{
+if(indexedDB.databases){
+const l=await indexedDB.databases();
+l.forEach(d=>d.name&&indexedDB.deleteDatabase(d.name));
+}
+}catch(e){}
+location.replace(location.pathname+'?r='+Date.now());
 }
 
 function Stuck(){
-  return html`<div style=${{marginTop:16}}>
-    <div class="mut" style=${{marginBottom:6}}>נתקע?</div>
-    <button class="s" onClick=${hardReset}>🔄 אפס ונסה שוב</button>
-  </div>`;
+return html`<div style=${{marginTop:16}}>
+<div class="mut" style=${{marginBottom:6}}>נתקע?</div>
+<button class="s" onClick=${hardReset}>🔄 אפס ונסה שוב</button>
+</div>`;
 }
 
-const EMOJI=['🎸','🎤','🥁','🎹','🎷','🎺','🪕','🎻','🦁','🐯','🦊','🐼'];
+const EMOJI=[
+'🎸','🎤','🥁','🎹','🎷','🎺',
+'🪕','🎻','🦁','🐯','🦊','🐼'
+];
+
 const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 
 const EXAMPLES=[
-{title:'התקווה',artist:'נפתלי הרץ אימבר (נחלת הכלל)',key:'Am',text:
+{
+title:'התקווה',
+artist:'נפתלי הרץ אימבר (נחלת הכלל)',
+key:'Am',
+text:
 `[Am]כל עוד [Dm]בלבב [Am]פנימה
 [Dm]נפש יהודי [E]הומיה
 [Am]ולפאתי [Dm]מזרח [Am]קדימה
@@ -111,400 +370,967 @@ const EXAMPLES=[
 [Am]עוד לא [C]אבדה [G]תקוותנו
 [Am]התקווה [Dm]בת שנות [E]אלפיים
 [Am]להיות עם [C]חופשי [G]בארצנו
-[Am]ארץ [Dm]ציון [E]וירושלים[Am]`},
-{title:'Amazing Grace',artist:'John Newton (Public domain)',key:'G',text:
+[Am]ארץ [Dm]ציון [E]וירושלים[Am]`
+},
+{
+title:'Amazing Grace',
+artist:'John Newton (Public domain)',
+key:'G',
+text:
 `[G]Amazing grace, how [C]sweet the [G]sound
 That saved a [Em]wretch like [D]me
 I [G]once was lost, but [C]now am [G]found
-Was [Em]blind but [D]now I [G]see`},
-{title:'When the Saints Go Marching In',artist:'Traditional',key:'C',text:
+Was [Em]blind but [D]now I [G]see`
+},
+{
+title:'When the Saints Go Marching In',
+artist:'Traditional',
+key:'C',
+text:
 `Oh when the [C]saints go marching [E7]in
 Oh when the [F]saints go marching [C]in
 Oh Lord I want to be in that [F]number
-When the [C]saints go [G7]marching [C]in`},
-{title:'Happy Birthday',artist:'Traditional',key:'G',text:
+When the [C]saints go [G7]marching [C]in`
+},
+{
+title:'Happy Birthday',
+artist:'Traditional',
+key:'G',
+text:
 `[G]Happy birthday to [D]you
 Happy birthday to [G]you
 Happy birth-[C]day dear [G]friend
-Happy birth-[D]day to [G]you`}
+Happy birth-[D]day to [G]you`
+}
 ];
 
 function tr(ch,n){
-  const m=ch.match(/^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/);
-  if(!m||!n)return ch;
-  const fl=/^[A-G]b|\/[A-G]b/.test(ch);
-  const mv=x=>{
-    let i=SH.indexOf(x);
-    if(i<0)i=FL.indexOf(x);
-    return (fl?FL:SH)[((i+n)%12+12)%12];
-  };
-  return mv(m[1])+m[2]+(m[3]?'/'+mv(m[3]):'');
+const m=ch.match(/^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/);
+if(!m||!n)return ch;
+
+const fl=/^[A-G]b|\/[A-G]b/.test(ch);
+
+const mv=x=>{
+let i=SH.indexOf(x);
+if(i<0)i=FL.indexOf(x);
+return (fl?FL:SH)[((i+n)%12+12)%12];
+};
+
+return mv(m[1])+m[2]+(m[3]?'/'+mv(m[3]):'');
 }
 
-const code5=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+const code5=()=>Array.from(
+{length:5},
+()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]
+).join('');
+
 const CH=/^[A-G][#b]?[a-zA-Z0-9+\-()]*(\/[A-G][#b]?)?$/;
+
 const isCh=l=>{
-  const t=l.trim().split(/\s+/);
-  return t[0]!==''&&t.every(x=>CH.test(x));
+const t=l.trim().split(/\s+/);
+return t[0]!==''&&t.every(x=>CH.test(x));
 };
 
 function convert(raw,flip){
-  const L=raw.replace(/\r/g,'').split('\n'),out=[];
-  for(let i=0;i<L.length;i++){
-    const l=L[i];
-    if(!isCh(l)){out.push(l);continue}
-    const nx=L[i+1];
-    const cs=[...l.matchAll(/\S+/g)].map(m=>({
-      c:m[0],
-      p:flip?Math.max(l.length,(nx||'').length)-m.index-m[0].length:m.index
-    }));
-    if(nx===undefined||isCh(nx)||nx.trim()===''){
-      out.push(cs.map(x=>'['+x.c+']').join(' '));
-      continue;
-    }
-    let t=nx;
-    cs.sort((a,b)=>b.p-a.p).forEach(x=>{
-      const p=Math.min(x.p,t.length);
-      t=t.slice(0,p)+'['+x.c+']'+t.slice(p);
-    });
-    out.push(t);
-    i++;
-  }
-  return out.join('\n');
+const L=raw.replace(/\r/g,'').split('\n'),out=[];
+
+for(let i=0;i<L.length;i++){
+const l=L[i];
+
+if(!isCh(l)){
+out.push(l);
+continue;
+}
+
+const nx=L[i+1];
+
+const cs=[...l.matchAll(/\S+/g)].map(m=>({
+c:m[0],
+p:flip
+?Math.max(l.length,(nx||'').length)-m.index-m[0].length
+:m.index
+}));
+
+if(nx===undefined||isCh(nx)||nx.trim()===''){
+out.push(cs.map(x=>'['+x.c+']').join(' '));
+continue;
+}
+
+let t=nx;
+
+cs.sort((a,b)=>b.p-a.p).forEach(x=>{
+const p=Math.min(x.p,t.length);
+t=t.slice(0,p)+'['+x.c+']'+t.slice(p);
+});
+
+out.push(t);
+i++;
+}
+
+return out.join('\n');
 }
 
 function Song({s,n,size}){
-  return html`<div class="song" style=${{fontSize:size}}>
-    ${s.text.split('\n').map((ln,i)=>{
-      const segs=[];
-      ln.split(/\[([^\]]+)\]/).forEach((p,j)=>{
-        if(j%2)segs.push({c:p,t:''});
-        else if(j===0){if(p)segs.push({c:'',t:p})}
-        else segs[segs.length-1].t=p;
-      });
-      return html`<div class="ln" dir="auto" key=${i}>
-        ${segs.map((g,k)=>html`<span class="sg" key=${k}>
-          <b class="ch">${g.c?tr(g.c,n):'\u00a0'}</b>
-          <span>${g.t||'\u00a0'}</span>
-        </span>`)}
-      </div>`;
-    })}
-  </div>`;
+return html`<div class="song" style=${{fontSize:size}}>
+${s.text.split('\n').map((ln,i)=>{
+const segs=[];
+
+ln.split(/\[([^\]]+)\]/).forEach((p,j)=>{
+if(j%2)segs.push({c:p,t:''});
+else if(j===0){
+if(p)segs.push({c:'',t:p});
+}else{
+segs[segs.length-1].t=p;
+}
+});
+
+return html`<div class="ln" dir="auto" key=${i}>
+${segs.map((g,k)=>html`<span class="sg" key=${k}>
+<b class="ch">${g.c?tr(g.c,n):'\u00a0'}</b>
+<span>${g.t||'\u00a0'}</span>
+</span>`)}
+</div>`;
+})}
+</div>`;
 }
 
-/* PDF loading and rendering */
+/* PDF loading */
+
 const pdfCache=new Map();
 
 async function loadSongbook(path){
-  if(!pdfCache.has(path)){
-    const promise=(async()=>{
-      const url=await storage.ref(path).getDownloadURL();
-      return await pdfjsLib.getDocument({url}).promise;
-    })();
-    pdfCache.set(path,promise);
-    try{return await promise}
-    catch(e){pdfCache.delete(path);throw e}
-  }
-  return await pdfCache.get(path);
+if(!pdfCache.has(path)){
+const promise=(async()=>{
+const url=await storage.ref(path).getDownloadURL();
+return await pdfjsLib.getDocument({
+url,
+useSystemFonts:true
+}).promise;
+})();
+
+pdfCache.set(path,promise);
+
+try{
+return await promise;
+}catch(e){
+pdfCache.delete(path);
+throw e;
 }
+}
+
+return await pdfCache.get(path);
+}
+
+/*
+Responsive PDF rendering:
+- Adapts to the actual container width.
+- Uses the device's pixel density.
+- Supports Android, iOS, tablets and desktop.
+- Renders again after orientation/size changes.
+- Limits canvas memory consumption on mobile.
+*/
 
 function PdfSong({s}){
-  const canvasRef=React.useRef(null);
-  const [error,setError]=useState('');
-  const [loading,setLoading]=useState(true);
+const canvasRef=React.useRef(null);
 
-  useEffect(()=>{
-    let cancelled=false;
-    let task=null;
+const [error,setError]=useState('');
+const [loading,setLoading]=useState(true);
 
-    async function render(){
-      setLoading(true);
-      setError('');
-      try{
-        const pdf=await loadSongbook(s.pdfPath);
-        if(cancelled)return;
+useEffect(()=>{
+let cancelled=false;
+let task=null;
+let renderVersion=0;
+let observer=null;
 
-        if(!Number.isInteger(s.pdfPage)||s.pdfPage<1||s.pdfPage>pdf.numPages){
-          throw new Error('Invalid PDF page number');
-        }
+async function render(){
+const version=++renderVersion;
 
-        const page=await pdf.getPage(s.pdfPage);
-        if(cancelled)return;
-
-        const canvas=canvasRef.current;
-        if(!canvas)return;
-
-        const parentWidth=canvas.parentElement?.clientWidth||560;
-        const base=page.getViewport({scale:1});
-        const scale=Math.min(2,Math.max(1,parentWidth/base.width));
-        const viewport=page.getViewport({scale});
-
-        canvas.width=Math.floor(viewport.width);
-        canvas.height=Math.floor(viewport.height);
-
-        task=page.render({
-          canvasContext:canvas.getContext('2d'),
-          viewport
-        });
-        await task.promise;
-        if(!cancelled)setLoading(false);
-      }catch(e){
-        if(!cancelled){
-          setError('לא ניתן לטעון את עמוד השיר: '+e.message);
-          setLoading(false);
-        }
-      }
-    }
-
-    render();
-    return()=>{
-      cancelled=true;
-      if(task){try{task.cancel()}catch(e){}}
-    };
-  },[s.pdfPath,s.pdfPage]);
-
-  return html`<div>
-    ${loading&&html`<div class="mut">טוען את השיר...</div>`}
-    ${error&&html`<div class="err">${error}</div>`}
-    <canvas ref=${canvasRef} class="pdf-page" style=${{display:error?'none':'block'}}></canvas>
-  </div>`;
+if(task){
+try{task.cancel()}catch(e){}
+task=null;
 }
+
+setError('');
+setLoading(true);
+
+try{
+const pdf=await loadSongbook(s.pdfPath);
+
+if(cancelled||version!==renderVersion)return;
+
+if(
+!Number.isInteger(s.pdfPage)||
+s.pdfPage<1||
+s.pdfPage>pdf.numPages
+){
+throw new Error('Invalid PDF page number');
+}
+
+const page=await pdf.getPage(s.pdfPage);
+
+if(cancelled||version!==renderVersion)return;
+
+const canvas=canvasRef.current;
+
+if(!canvas)return;
+
+const parentWidth=
+canvas.parentElement?.clientWidth||560;
+
+const base=page.getViewport({scale:1});
+
+// Actual available display width.
+const cssScale=parentWidth/base.width;
+
+// Device pixel ratio, capped to avoid excessive memory use.
+const dpr=Math.min(
+Math.max(window.devicePixelRatio||1,1),
+3
+);
+
+// Render at physical screen resolution.
+let renderScale=cssScale*dpr;
+
+// Keep very large PDF pages within a reasonable
+// canvas memory budget on mobile devices.
+const maxPixels=16000000;
+
+let viewport=page.getViewport({
+scale:renderScale
+});
+
+const pixels=viewport.width*viewport.height;
+
+if(pixels>maxPixels){
+renderScale*=Math.sqrt(maxPixels/pixels);
+
+viewport=page.getViewport({
+scale:renderScale
+});
+}
+
+canvas.width=Math.ceil(viewport.width);
+canvas.height=Math.ceil(viewport.height);
+
+// CSS size is independent of the internal pixel resolution.
+canvas.style.width='100%';
+canvas.style.height='auto';
+
+task=page.render({
+canvasContext:canvas.getContext('2d',{
+alpha:false
+}),
+viewport
+});
+
+await task.promise;
+
+if(!cancelled&&version===renderVersion){
+setLoading(false);
+}
+
+}catch(e){
+if(
+!cancelled&&
+version===renderVersion&&
+e.name!=='RenderingCancelledException'
+){
+setError('לא ניתן לטעון את עמוד השיר: '+e.message);
+setLoading(false);
+}
+}
+}
+
+const canvas=canvasRef.current;
+
+render();
+
+if(canvas&&window.ResizeObserver){
+observer=new ResizeObserver(()=>{
+render();
+});
+
+observer.observe(canvas.parentElement);
+}else{
+window.addEventListener('resize',render);
+}
+
+return()=>{
+cancelled=true;
+renderVersion++;
+
+if(observer)observer.disconnect();
+
+window.removeEventListener('resize',render);
+
+if(task){
+try{task.cancel()}catch(e){}
+}
+};
+
+},[s.pdfPath,s.pdfPage]);
+
+return html`<div class="pdf-container">
+${loading&&html`<div class="pdf-loading">טוען את השיר...</div>`}
+${error&&html`<div class="err">${error}</div>`}
+<canvas
+ref=${canvasRef}
+class="pdf-page"
+style=${{display:error?'none':'block'}}
+></canvas>
+</div>`;
+}
+
+/* Home */
 
 function Home({uid,onEnter}){
-  const [name,setName]=useState(LS.get('jrName')||'');
-  const [emoji,setEmoji]=useState(LS.get('jrEmoji')||'🎸');
-  const [join,setJoin]=useState((new URLSearchParams(location.search).get('room')||'').toUpperCase());
-  const [err,setErr]=useState('');
-  const prof=()=>{
-    LS.set('jrName',name.trim());
-    LS.set('jrEmoji',emoji);
-    return{name:name.trim(),emoji};
-  };
-  const ok=name.trim().length>0;
+const [name,setName]=useState(LS.get('jrName')||'');
+const [emoji,setEmoji]=useState(LS.get('jrEmoji')||'🎸');
 
-  async function create(){
-    const p=prof(),c=code5(),b=db.batch();
-    b.set(R(c),{adminUid:uid,closed:false,currentSongId:null,globalTranspose:0,createdAt:Date.now()});
-    b.set(R(c).collection('members').doc(uid),p);
-    EXAMPLES.forEach(s=>b.set(R(c).collection('songs').doc(),s));
-    try{await b.commit();onEnter(c)}
-    catch(e){setErr(e.message)}
-  }
+const [join,setJoin]=useState(
+(new URLSearchParams(location.search).get('room')||'').toUpperCase()
+);
 
-  async function doJoin(){
-    const c=join.trim().toUpperCase(),p=prof();
-    try{
-      const d=await R(c).get();
-      if(!d.exists||d.data().closed)return setErr('החדר לא נמצא או שנסגר');
-      await R(c).collection('members').doc(uid).set(p);
-      onEnter(c);
-    }catch(e){setErr(e.message)}
-  }
+const [err,setErr]=useState('');
 
-  return html`<div class="w">
-    <h1>🎸 JamRoom</h1>
-    <p class="sub">מנגנים ושרים ביחד, כל אחד מהטלפון שלו</p>
-    <div class="card">
-      <div class="mut">איך קוראים לך?</div>
-      <input value=${name} onInput=${e=>setName(e.target.value)} placeholder="השם שלך" maxLength="20"/>
-      <div class="mut" style=${{margin:'8px 0'}}>בחר אווטאר</div>
-      <div class="r">${EMOJI.map(e=>html`<button key=${e} class=${'em '+(e===emoji?'on':'')} onClick=${()=>setEmoji(e)}>${e}</button>`)}</div>
-    </div>
-    <div class="card"><button class="p b" disabled=${!ok} onClick=${create}>✨ צור חדר חדש</button></div>
-    <div class="card">
-      <div class="mut">או הצטרף לחדר קיים</div>
-      <input class="code" value=${join} onInput=${e=>setJoin(e.target.value.toUpperCase())} placeholder="קוד חדר" maxLength="5"/>
-      <button class="p b" disabled=${!ok||join.length<5} onClick=${doJoin}>הצטרף</button>
-    </div>
-    <div class="err">${err}</div>
-  </div>`;
+const prof=()=>{
+LS.set('jrName',name.trim());
+LS.set('jrEmoji',emoji);
+return{name:name.trim(),emoji};
+};
+
+const ok=name.trim().length>0;
+
+async function create(){
+const p=prof();
+const c=code5();
+const b=db.batch();
+
+b.set(R(c),{
+adminUid:uid,
+closed:false,
+currentSongId:null,
+globalTranspose:0,
+createdAt:Date.now()
+});
+
+b.set(R(c).collection('members').doc(uid),p);
+
+EXAMPLES.forEach(s=>
+b.set(R(c).collection('songs').doc(),s)
+);
+
+try{
+await b.commit();
+onEnter(c);
+}catch(e){
+setErr(e.message);
 }
+}
+
+async function doJoin(){
+const c=join.trim().toUpperCase();
+const p=prof();
+
+try{
+const d=await R(c).get();
+
+if(!d.exists||d.data().closed)
+return setErr('החדר לא נמצא או שנסגר');
+
+await R(c).collection('members').doc(uid).set(p);
+
+onEnter(c);
+
+}catch(e){
+setErr(e.message);
+}
+}
+
+return html`<div class="w">
+<h1>🎸 JamRoom</h1>
+<p class="sub">מנגנים ושרים ביחד, כל אחד מהטלפון שלו</p>
+
+<div class="card">
+<div class="mut">איך קוראים לך?</div>
+<input
+value=${name}
+onInput=${e=>setName(e.target.value)}
+placeholder="השם שלך"
+maxLength="20"
+/>
+
+<div class="mut" style=${{margin:'8px 0'}}>
+בחר אווטאר
+</div>
+
+<div class="r">
+${EMOJI.map(e=>html`<button
+key=${e}
+class=${'em '+(e===emoji?'on':'')}
+onClick=${()=>setEmoji(e)}
+>${e}</button>`)}
+</div>
+</div>
+
+<div class="card">
+<button class="p b" disabled=${!ok} onClick=${create}>
+✨ צור חדר חדש
+</button>
+</div>
+
+<div class="card">
+<div class="mut">או הצטרף לחדר קיים</div>
+
+<input
+class="code"
+value=${join}
+onInput=${e=>setJoin(e.target.value.toUpperCase())}
+placeholder="קוד חדר"
+maxLength="5"
+/>
+
+<button
+class="p b"
+disabled=${!ok||join.length<5}
+onClick=${doJoin}
+>הצטרף</button>
+</div>
+
+<div class="err">${err}</div>
+</div>`;
+}
+
+/* Room */
 
 function Room({uid,code,onLeave}){
-  const [room,setRoom]=useState(null),[mem,setMem]=useState(null),[songs,setSongs]=useState([]);
-  const [votes,setVotes]=useState([]),[tab,setTab]=useState('song'),[pt,setPt]=useState(0),[size,setSize]=useState(22);
-  const [raw,setRaw]=useState(''),[flip,setFlip]=useState(false),[f,setF]=useState({title:'',artist:'',key:'C',text:''}),[editId,setEditId]=useState(null),[q,setQ]=useState('');
+const [room,setRoom]=useState(null);
+const [mem,setMem]=useState(null);
+const [songs,setSongs]=useState([]);
+const [votes,setVotes]=useState([]);
 
-  useEffect(()=>{
-    const u1=R(code).onSnapshot(d=>setRoom(d.exists?d.data():{closed:true}),e=>{console.error('room',e);onLeave('אין גישה לחדר')});
-    const u2=R(code).collection('members').onSnapshot(s=>setMem(s.docs.map(d=>({id:d.id,...d.data()}))),e=>{console.error('members',e);onLeave('הוסרת מהחדר או שאין גישה אליו')});
-    const u3=R(code).collection('songs').onSnapshot(s=>setSongs(s.docs.map(d=>({id:d.id,...d.data()}))),e=>console.error('songs',e));
-    const u4=R(code).collection('votes').onSnapshot(s=>setVotes(s.docs.map(d=>({id:d.id,...d.data()}))),e=>console.error('votes',e));
-    return()=>{u1();u2();u3();u4()};
-  },[code]);
+const [tab,setTab]=useState('song');
+const [pt,setPt]=useState(0);
+const [size,setSize]=useState(22);
 
-  useEffect(()=>{if(room&&room.closed)onLeave('החדר נסגר')},[room]);
-  useEffect(()=>{if(mem&&!mem.some(m=>m.id===uid))onLeave('הוסרת מהחדר')},[mem]);
+const [raw,setRaw]=useState('');
+const [flip,setFlip]=useState(false);
 
-  if(!room||!mem||room.closed)return html`<div class="w">טוען…<div style=${{marginTop:16}}><button class="s" onClick=${()=>onLeave()}>חזרה</button></div><${Stuck}/></div>`;
+const [f,setF]=useState({
+title:'',
+artist:'',
+key:'C',
+text:''
+});
 
-  const admin=room.adminUid===uid;
-  const cur=songs.find(s=>s.id===room.currentSongId);
-  const g=room.globalTranspose||0,n=g+pt;
-  const link=location.origin+location.pathname+'?room='+code;
-  const share=()=>navigator.share?navigator.share({title:'JamRoom',text:'בואו לג׳אם! קוד החדר: '+code,url:link}):navigator.clipboard.writeText(link);
-  const upd=o=>R(code).update(o);
-  const cnt=id=>votes.filter(v=>v.songId===id).length;
-  const mine=id=>votes.some(v=>v.id===id+'_'+uid);
-  const vote=id=>{
-    const ref=R(code).collection('votes').doc(id+'_'+uid);
-    mine(id)?ref.delete():ref.set({songId:id,uid});
-  };
-  const clear=id=>{
-    const b=db.batch();
-    votes.filter(v=>v.songId===id).forEach(v=>b.delete(R(code).collection('votes').doc(v.id)));
-    return b;
-  };
-  const show=async id=>{
-    const b=clear(id);
-    b.update(R(code),{currentSongId:id});
-    await b.commit();
-    setTab('song');
-  };
-  const queue=songs.filter(s=>cnt(s.id)>0).sort((a,b)=>cnt(b.id)-cnt(a.id));
-  const sg=x=>x>0?'+'+x:''+x;
+const [editId,setEditId]=useState(null);
+const [q,setQ]=useState('');
 
-  const save=async()=>{
-    const d={title:f.title.trim(),artist:f.artist.trim(),key:f.key.trim()||'C',text:f.text};
-    if(!d.title)return;
-    editId
-      ?await R(code).collection('songs').doc(editId).set(d)
-      :await R(code).collection('songs').add(d);
-    setF({title:'',artist:'',key:'C',text:''});
-    setEditId(null);
-  };
-
-  const addEx=()=>{
-    const b=db.batch();
-    EXAMPLES.forEach(s=>b.set(R(code).collection('songs').doc(),s));
-    b.commit();
-  };
-
-  const T=(id,ic,l)=>html`<button class=${tab===id?'on':''} onClick=${()=>setTab(id)}>${ic}<br/>${l}</button>`;
-
-  return html`<div class="w">
-    <div class="r" style=${{marginBottom:8}}>
-      <div class="sp"><h2>חדר <span class="pill">${code}</span></h2></div>
-      <button class="s" onClick=${share}>🔗 שתף</button>
-      <button class="s" onClick=${()=>onLeave()}>יציאה</button>
-    </div>
-
-    ${tab==='song'&&html`<div class="card">
-      ${cur?html`<h2 dir="auto">${cur.title}</h2>
-        <div class="mut" dir="auto">${cur.artist||''} ${cur.key?'· סולם ':''}<span class="pill">${cur.key?tr(cur.key,n):''}</span></div>`
-        :html`<div class="mut" style=${{padding:'20px 0',textAlign:'center'}}>${admin?'בחר שיר בספרייה 🎵':'ממתינים שהמנהל יבחר שיר…'}</div>`}
-      <div class="r" style=${{margin:'12px 0'}}>
-        <span class="mut">אני</span>
-        <div class="tb"><button class="s" onClick=${()=>setPt(pt-1)}>−</button><b>${sg(pt)}</b><button class="s" onClick=${()=>setPt(pt+1)}>+</button></div>
-        ${admin&&html`<span class="mut">כולם</span>
-          <div class="tb"><button class="s" onClick=${()=>upd({globalTranspose:g-1})}>−</button><b>${sg(g)}</b><button class="s" onClick=${()=>upd({globalTranspose:g+1})}>+</button></div>`}
-        <span class="sp"></span>
-        ${!cur?.pdfPath&&html`<button class="s" onClick=${()=>setSize(size-2)}>א−</button><button class="s" onClick=${()=>setSize(size+2)}>א+</button>`}
-        <button class="s" onClick=${()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}>⛶</button>
-      </div>
-      ${cur&&(cur.pdfPath
-        ?html`<${PdfSong} s=${cur}/>`
-        :html`<${Song} s=${cur} n=${n} size=${size}/>`)}
-    </div>`}
-
-    ${tab==='people'&&html`<div class="card">
-      ${mem.map(m=>html`<div class="r" key=${m.id} style=${{padding:'8px 0',borderBottom:'1px solid var(--line)'}}>
-        <span style=${{fontSize:30}}>${m.emoji}</span>
-        <span class="sp">${m.name}${m.id===room.adminUid?' 👑':''}${m.id===uid?' (אני)':''}</span>
-        ${admin&&m.id!==uid&&html`<button class="s d" onClick=${()=>R(code).collection('members').doc(m.id).delete()}>הסר</button>`}
-      </div>`)}
-      ${admin&&html`<button class="d b" style=${{marginTop:14}} onClick=${()=>confirm('לסגור את החדר לכולם?')&&upd({closed:true})}>סגור חדר</button>`}
-    </div>`}
-
-    ${tab==='queue'&&html`<div>
-      ${queue.length?queue.map(s=>html`<div class="card r" key=${s.id}>
-        <div class="sp" dir="auto"><b>${s.title}</b><div class="mut">${s.artist||''}</div></div>
-        <span class="pill">👍 ${cnt(s.id)}</span>
-        <button class=${'s '+(mine(s.id)?'p':'')} onClick=${()=>vote(s.id)}>${mine(s.id)?'בטל':'הצע'}</button>
-        ${admin&&html`<button class="s p" onClick=${()=>show(s.id)}>▶ הצג</button><button class="s" onClick=${()=>clear(s.id).commit()}>נקה</button>`}
-      </div>`)
-      :html`<div class="card mut" style=${{textAlign:'center'}}>אין הצעות עדיין. הציעו שיר מהספרייה 👍</div>`}
-    </div>`}
-
-    ${tab==='lib'&&html`<div>
-      <input placeholder="🔍 חפש שיר…" value=${q} onInput=${e=>setQ(e.target.value)}/>
-      ${songs.filter(s=>(s.title+' '+(s.artist||'')).toLowerCase().includes(q.toLowerCase())).map(s=>html`<div class="card r" key=${s.id}>
-        <div class="sp" dir="auto">
-          <b>${s.title}</b>
-          <div class="mut">${s.artist||''}${s.key?' · '+s.key:''}${s.pdfPath?' · PDF':''}</div>
-        </div>
-        <button class=${'s '+(mine(s.id)?'p':'')} onClick=${()=>vote(s.id)}>👍 ${cnt(s.id)||'הצע'}</button>
-        ${admin&&html`<button class=${'s '+(room.currentSongId===s.id?'':'p')} onClick=${()=>show(s.id)}>▶ הצג</button>`}
-        ${admin&&!s.pdfPath&&html`<button class="s" onClick=${()=>{setF({title:s.title,artist:s.artist,key:s.key||'C',text:s.text||''});setEditId(s.id);window.scrollTo(0,document.body.scrollHeight)}}>ערוך</button>`}
-      </div>`)}
-      ${!songs.length&&html`<div class="card mut" style=${{textAlign:'center'}}>אין עדיין שירים${admin?html`<br/><br/><button class="p" onClick=${addEx}>הוסף שירי דוגמה</button>`:''}</div>`}
-      ${admin&&html`<div class="card">
-        <b>${editId?'עריכת שיר':'שיר חדש'}</b>
-        <div class="mut" style=${{margin:'8px 0 2px'}}>הדבקה מהירה: הדבק שיר עם האקורדים מעל המילים והמר</div>
-        <textarea rows="5" dir="auto" placeholder="הדבק כאן שיר (אקורדים בשורה מעל המילים)" value=${raw} onInput=${e=>setRaw(e.target.value)}></textarea>
-        <div class="r">
-          <label class="mut"><input type="checkbox" checked=${flip} onChange=${e=>setFlip(e.target.checked)} style=${{width:'auto',margin:'0 6px'}}/>היפוך מיקום (אם האקורדים יצאו בצד הלא נכון)</label>
-          <button class="s p" onClick=${()=>{setF({...f,text:convert(raw,flip)});setRaw('')}}>המר ↓</button>
-        </div>
-        <input placeholder="כותרת" value=${f.title} onInput=${e=>setF({...f,title:e.target.value})}/>
-        <input placeholder="אמן" value=${f.artist} onInput=${e=>setF({...f,artist:e.target.value})}/>
-        <input placeholder="סולם מקורי (למשל Am)" value=${f.key} onInput=${e=>setF({...f,key:e.target.value})} dir="ltr"/>
-        <textarea rows="10" dir="auto" placeholder=${'מילים עם אקורדים בסוגריים מרובעים, לדוגמה:\n[Am]כל עוד [G]בלבב'} value=${f.text} onInput=${e=>setF({...f,text:e.target.value})}></textarea>
-        <button class="p b" onClick=${save}>שמור שיר</button>
-      </div>`}
-    </div>`}
-
-    <div class="bar">
-      ${T('song','🎵','שיר')}
-      ${T('queue','🗳️','תור'+(queue.length?' ('+queue.length+')':''))}
-      ${T('lib','📚','ספרייה')}
-      ${T('people','👥','אנשים ('+mem.length+')')}
-    </div>
-  </div>`;
+useEffect(()=>{
+const u1=R(code).onSnapshot(
+d=>setRoom(d.exists?d.data():{closed:true}),
+e=>{
+console.error('room',e);
+onLeave('אין גישה לחדר');
 }
+);
+
+const u2=R(code).collection('members').onSnapshot(
+s=>setMem(s.docs.map(d=>({id:d.id,...d.data()}))),
+e=>{
+console.error('members',e);
+onLeave('הוסרת מהחדר או שאין גישה אליו');
+}
+);
+
+const u3=R(code).collection('songs').onSnapshot(
+s=>setSongs(s.docs.map(d=>({id:d.id,...d.data()}))),
+e=>console.error('songs',e)
+);
+
+const u4=R(code).collection('votes').onSnapshot(
+s=>setVotes(s.docs.map(d=>({id:d.id,...d.data()}))),
+e=>console.error('votes',e)
+);
+
+return()=>{u1();u2();u3();u4()};
+
+},[code]);
+
+useEffect(()=>{
+if(room&&room.closed)onLeave('החדר נסגר');
+},[room]);
+
+useEffect(()=>{
+if(mem&&!mem.some(m=>m.id===uid))
+onLeave('הוסרת מהחדר');
+},[mem]);
+
+if(!room||!mem||room.closed){
+return html`<div class="w">
+טוען…
+<div style=${{marginTop:16}}>
+<button class="s" onClick=${()=>onLeave()}>חזרה</button>
+</div>
+<${Stuck}/>
+</div>`;
+}
+
+const admin=room.adminUid===uid;
+
+const cur=songs.find(s=>s.id===room.currentSongId);
+
+const g=room.globalTranspose||0;
+const n=g+pt;
+
+const link=location.origin+location.pathname+'?room='+code;
+
+const share=()=>navigator.share
+?navigator.share({
+title:'JamRoom',
+text:'בואו לג׳אם! קוד החדר: '+code,
+url:link
+})
+:navigator.clipboard.writeText(link);
+
+const upd=o=>R(code).update(o);
+
+const cnt=id=>votes.filter(v=>v.songId===id).length;
+
+const mine=id=>votes.some(v=>v.id===id+'_'+uid);
+
+const vote=id=>{
+const ref=R(code).collection('votes').doc(id+'_'+uid);
+mine(id)?ref.delete():ref.set({songId:id,uid});
+};
+
+const clear=id=>{
+const b=db.batch();
+
+votes.filter(v=>v.songId===id).forEach(v=>
+b.delete(R(code).collection('votes').doc(v.id))
+);
+
+return b;
+};
+
+const show=async id=>{
+const b=clear(id);
+
+b.update(R(code),{currentSongId:id});
+
+await b.commit();
+
+setTab('song');
+};
+
+const queue=songs
+.filter(s=>cnt(s.id)>0)
+.sort((a,b)=>cnt(b.id)-cnt(a.id));
+
+const sg=x=>x>0?'+'+x:''+x;
+
+/* Hebrew alphabetical library sorting */
+
+const sortedSongs=[...songs].sort((a,b)=>{
+return String(a.title||'').localeCompare(
+String(b.title||''),
+'he',
+{
+numeric:true,
+sensitivity:'base'
+}
+);
+});
+
+const save=async()=>{
+const d={
+title:f.title.trim(),
+artist:f.artist.trim(),
+key:f.key.trim()||'C',
+text:f.text
+};
+
+if(!d.title)return;
+
+editId
+?await R(code).collection('songs').doc(editId).set(d)
+:await R(code).collection('songs').add(d);
+
+setF({title:'',artist:'',key:'C',text:''});
+setEditId(null);
+};
+
+const addEx=()=>{
+const b=db.batch();
+
+EXAMPLES.forEach(s=>
+b.set(R(code).collection('songs').doc(),s)
+);
+
+b.commit();
+};
+
+const T=(id,ic,l)=>html`
+<button
+class=${tab===id?'on':''}
+onClick=${()=>setTab(id)}
+>${ic}<br/>${l}</button>
+`;
+
+return html`<div class="w">
+
+<div class="r" style=${{marginBottom:8}}>
+<div class="sp">
+<h2>חדר <span class="pill">${code}</span></h2>
+</div>
+
+<button class="s" onClick=${share}>🔗 שתף</button>
+<button class="s" onClick=${()=>onLeave()}>יציאה</button>
+</div>
+
+${tab==='song'&&html`<div class="card">
+
+${cur
+?html`<h2 dir="auto">${cur.title}</h2>
+<div class="mut" dir="auto">
+${cur.artist||''}
+${cur.key?'· סולם ':''}
+<span class="pill">${cur.key?tr(cur.key,n):''}</span>
+</div>`
+:html`<div
+class="mut"
+style=${{padding:'20px 0',textAlign:'center'}}
+>${admin?'בחר שיר בספרייה 🎵':'ממתינים שהמנהל יבחר שיר…'}</div>`
+}
+
+<div class="r" style=${{margin:'12px 0'}}>
+
+<span class="mut">אני</span>
+
+<div class="tb">
+<button class="s" onClick=${()=>setPt(pt-1)}>−</button>
+<b>${sg(pt)}</b>
+<button class="s" onClick=${()=>setPt(pt+1)}>+</button>
+</div>
+
+${admin&&html`<span class="mut">כולם</span>
+<div class="tb">
+<button class="s" onClick=${()=>upd({globalTranspose:g-1})}>−</button>
+<b>${sg(g)}</b>
+<button class="s" onClick=${()=>upd({globalTranspose:g+1})}>+</button>
+</div>`}
+
+<span class="sp"></span>
+
+${!cur?.pdfPath&&html`
+<button class="s" onClick=${()=>setSize(size-2)}>א−</button>
+<button class="s" onClick=${()=>setSize(size+2)}>א+</button>
+`}
+
+<button
+class="s"
+onClick=${()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+>⛶</button>
+
+</div>
+
+${cur&&(cur.pdfPath
+?html`<${PdfSong} s=${cur}/>`
+:html`<${Song} s=${cur} n=${n} size=${size}/>`
+)}
+
+</div>`}
+
+${tab==='people'&&html`<div class="card">
+
+${mem.map(m=>html`<div
+class="r"
+key=${m.id}
+style=${{padding:'8px 0',borderBottom:'1px solid var(--line)'}}
+>
+<span style=${{fontSize:30}}>${m.emoji}</span>
+
+<span class="sp">
+${m.name}
+${m.id===room.adminUid?' 👑':''}
+${m.id===uid?' (אני)':''}
+</span>
+
+${admin&&m.id!==uid&&html`
+<button
+class="s d"
+onClick=${()=>R(code).collection('members').doc(m.id).delete()}
+>הסר</button>
+`}
+</div>`)}
+
+${admin&&html`
+<button
+class="d b"
+style=${{marginTop:14}}
+onClick=${()=>confirm('לסגור את החדר לכולם?')&&upd({closed:true})}
+>סגור חדר</button>
+`}
+
+</div>`}
+
+${tab==='queue'&&html`<div>
+
+${queue.length
+?queue.map(s=>html`<div class="card r" key=${s.id}>
+
+<div class="sp" dir="auto">
+<b>${s.title}</b>
+<div class="mut">${s.artist||''}</div>
+</div>
+
+<span class="pill">👍 ${cnt(s.id)}</span>
+
+<button
+class=${'s '+(mine(s.id)?'p':'')}
+onClick=${()=>vote(s.id)}
+>${mine(s.id)?'בטל':'הצע'}</button>
+
+${admin&&html`
+<button class="s p" onClick=${()=>show(s.id)}>▶ הצג</button>
+<button class="s" onClick=${()=>clear(s.id).commit()}>נקה</button>
+`}
+
+</div>`)
+:html`<div class="card mut" style=${{textAlign:'center'}}>
+אין הצעות עדיין. הציעו שיר מהספרייה 👍
+</div>`
+}
+
+</div>`}
+
+${tab==='lib'&&html`<div>
+
+<input
+placeholder="🔍 חפש שיר…"
+value=${q}
+onInput=${e=>setQ(e.target.value)}
+/>
+
+${sortedSongs
+.filter(s=>
+(s.title+' '+(s.artist||''))
+.toLowerCase()
+.includes(q.toLowerCase())
+)
+.map(s=>html`<div class="card r" key=${s.id}>
+
+<div class="sp" dir="auto">
+<b>${s.title}</b>
+<div class="mut">
+${s.artist||''}
+${s.key?' · '+s.key:''}
+${s.pdfPath?' · PDF':''}
+</div>
+</div>
+
+<button
+class=${'s '+(mine(s.id)?'p':'')}
+onClick=${()=>vote(s.id)}
+>👍 ${cnt(s.id)||'הצע'}</button>
+
+${admin&&html`
+<button
+class=${'s '+(room.currentSongId===s.id?'':'p')}
+onClick=${()=>show(s.id)}
+>▶ הצג</button>
+`}
+
+${admin&&!s.pdfPath&&html`
+<button
+class="s"
+onClick=${()=>{
+setF({
+title:s.title,
+artist:s.artist,
+key:s.key||'C',
+text:s.text||''
+});
+setEditId(s.id);
+window.scrollTo(0,document.body.scrollHeight);
+}}
+>ערוך</button>
+`}
+
+</div>`)}
+
+${!songs.length&&html`<div class="card mut" style=${{textAlign:'center'}}>
+אין עדיין שירים
+${admin&&html`<br/><br/>
+<button class="p" onClick=${addEx}>הוסף שירי דוגמה</button>`}
+</div>`}
+
+${admin&&html`<div class="card">
+
+<b>${editId?'עריכת שיר':'שיר חדש'}</b>
+
+<div class="mut" style=${{margin:'8px 0 2px'}}>
+הדבקה מהירה: הדבק שיר עם האקורדים מעל המילים והמר
+</div>
+
+<textarea
+rows="5"
+dir="auto"
+placeholder="הדבק כאן שיר (אקורדים בשורה מעל המילים)"
+value=${raw}
+onInput=${e=>setRaw(e.target.value)}
+></textarea>
+
+<div class="r">
+
+<label class="mut">
+<input
+type="checkbox"
+checked=${flip}
+onChange=${e=>setFlip(e.target.checked)}
+style=${{width:'auto',margin:'0 6px'}}
+/>
+היפוך מיקום (אם האקורדים יצאו בצד הלא נכון)
+</label>
+
+<button
+class="s p"
+onClick=${()=>{
+setF({...f,text:convert(raw,flip)});
+setRaw('');
+}}
+>המר ↓</button>
+
+</div>
+
+<input
+placeholder="כותרת"
+value=${f.title}
+onInput=${e=>setF({...f,title:e.target.value})}
+/>
+
+<input
+placeholder="אמן"
+value=${f.artist}
+onInput=${e=>setF({...f,artist:e.target.value})}
+/>
+
+<input
+placeholder="סולם מקורי (למשל Am)"
+value=${f.key}
+onInput=${e=>setF({...f,key:e.target.value})}
+dir="ltr"
+/>
+
+<textarea
+rows="10"
+dir="auto"
+placeholder=${'מילים עם אקורדים בסוגריים מרובעים, לדוגמה:\n[Am]כל עוד [G]בלבב'}
+value=${f.text}
+onInput=${e=>setF({...f,text:e.target.value})}
+></textarea>
+
+<button class="p b" onClick=${save}>שמור שיר</button>
+
+</div>`}
+
+</div>`}
+
+<div class="bar">
+${T('song','🎵','שיר')}
+${T('queue','🗳️','תור'+(queue.length?' ('+queue.length+')':''))}
+${T('lib','📚','ספרייה')}
+${T('people','👥','אנשים ('+mem.length+')')}
+</div>
+
+</div>`;
+}
+
+/* App */
 
 function App(){
-  const [uid,setUid]=useState(null),[code,setCode]=useState(null),[ready,setReady]=useState(false),[msg,setMsg]=useState(''),[slow,setSlow]=useState(false);
+const [uid,setUid]=useState(null);
+const [code,setCode]=useState(null);
+const [ready,setReady]=useState(false);
+const [msg,setMsg]=useState('');
+const [slow,setSlow]=useState(false);
 
-  useEffect(()=>{
-    const t=setTimeout(()=>setSlow(true),8000);
-    return()=>clearTimeout(t);
-  },[]);
+useEffect(()=>{
+const t=setTimeout(()=>setSlow(true),8000);
+return()=>clearTimeout(t);
+},[]);
 
-  useEffect(()=>{
-    auth.signInAnonymously().catch(e=>setMsg('שגיאת התחברות: '+e.message));
-    return auth.onAuthStateChanged(u=>u&&setUid(u.uid));
-  },[]);
+useEffect(()=>{
+auth.signInAnonymously().catch(
+e=>setMsg('שגיאת התחברות: '+e.message)
+);
 
-  useEffect(()=>{
-    if(!uid)return;
-    let dead=false;
-    (async()=>{
-      const c=LS.get('jrRoom');
-      if(c){
-        try{
-          const d=await R(c).get();
-          const m=(d.exists&&!d.data().closed)?await R(c).collection('members').doc(uid).get():null;
-          if(!dead&&m&&m.exists)setCode(c);
-          else LS.del('jrRoom');
-        }catch(e){LS.del('jrRoom')}
-      }
-      if(!dead)setReady(true);
-    })();
-    return()=>{dead=true};
-  },[uid]);
+return auth.onAuthStateChanged(u=>u&&setUid(u.uid));
+},[]);
 
-  const enter=c=>{LS.set('jrRoom',c);setCode(c)};
-  const leave=m=>{LS.del('jrRoom');setCode(null);if(m)setMsg(m)};
+useEffect(()=>{
+if(!uid)return;
 
-  if(!uid||!ready)return html`<div class="w">מתחבר… <span class="err">${msg}</span>${(slow||msg)&&html`<${Stuck}/>`}</div>`;
+let dead=false;
 
-  return code
-    ?html`<${Room} uid=${uid} code=${code} onLeave=${leave}/>`
-    :html`<div>${msg&&html`<div class="w err">${msg}</div>`}<${Home} uid=${uid} onEnter=${enter}/></div>`;
+(async()=>{
+const c=LS.get('jrRoom');
+
+if(c){
+try{
+const d=await R(c).get();
+
+const m=(d.exists&&!d.data().closed)
+?await R(c).collection('members').doc(uid).get()
+:null;
+
+if(!dead&&m&&m.exists)setCode(c);
+else LS.del('jrRoom');
+
+}catch(e){
+LS.del('jrRoom');
+}
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+if(!dead)setReady(true);
+
+})();
+
+return()=>{dead=true};
+
+},[uid]);
+
+const enter=c=>{
+LS.set('jrRoom',c);
+setCode(c);
+};
+
+const leave=m=>{
+LS.del('jrRoom');
+setCode(null);
+if(m)setMsg(m);
+};
+
+if(!uid||!ready){
+return html`<div class="w">
+מתחבר…
+<span class="err">${msg}</span>
+${(slow||msg)&&html`<${Stuck}/>`}
+</div>`;
+}
+
+return code
+?html`<${Room} uid=${uid} code=${code} onLeave=${leave}/>`
+:html`<div>
+${msg&&html`<div class="w err">${msg}</div>`}
+<${Home} uid=${uid} onEnter=${enter}/>
+</div>`;
+}
+
+ReactDOM.createRoot(
+document.getElementById('root')
+).render(html`<${App}/>`);
 </script>
 </body>
 </html>
